@@ -64,6 +64,17 @@ mode, moonlit grove in dark mode, swaying stalks).
 - **Users:** search, make admin, disable an account.
 - **Demo data:** six fictional early risers with a month of sessions (some this morning), so the circle and stats are alive; remove or reload it.
 
+## Lifetime access ($34)
+
+One payment unlocks the paid sessions for good. **Off until the App Secret `stripe_secret_key` is set**: until then
+everything stays free and nothing shows a price. Setup: `APP_MAKER/money/lifetime/STRIPE_SETUP.md`.
+- **Free:** the morning flow (7, 15 or 25 minutes), form practice, every single move, the move library, journal, streaks and grove.
+- **Paid:** the lymph self-massage routine, the qigong flow, the whole 24-step form in one session, build your own session.
+- Where: `Pages/Session` (`PAID_KINDS`, the offer instead of the player), `Pages/Practice.build_click`, server
+  `Practice.log_session` (`PAID_KINDS`); Profile -> Lifetime access (only with the key); Admin -> Lifetime sales ($34).
+  Shared code: `server_code/Lifetime.py`, `client_code/lifetime.py`, `Dialogs/LifetimeOffer`, `Dialogs/LifetimeSales`
+  (same in every app, don't edit here); this app's wording: `server_code/lifetime_config.py`.
+
 ## Setting it up in Anvil (once)
 
 1. In the Anvil editor: **Create app → Clone from GitHub**, and paste `https://github.com/arkulinskis/tai-chi-please`.

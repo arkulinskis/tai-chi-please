@@ -1,7 +1,7 @@
 from anvil import *
 
 from ._anvil_designer import PracticeTemplate
-from ... import router, state, tc
+from ... import lifetime, router, state, tc
 
 
 class Practice(PracticeTemplate):
@@ -50,6 +50,8 @@ class Practice(PracticeTemplate):
         self._pick(25)
 
     def build_click(self, event):
+        if not lifetime.gate("Build your own session"):
+            return
         from ...Dialogs.BuildSession import BuildSession
         ids = alert(BuildSession(), buttons=[], large=True, role="app-dialog", title="Build your own session")
         if ids:

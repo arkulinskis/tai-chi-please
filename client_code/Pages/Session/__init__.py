@@ -6,10 +6,13 @@ from anvil import *
 from anvil.js import window
 
 from ._anvil_designer import SessionTemplate
-from ... import router, state, tc
+from ... import lifetime, router, state, tc
 from ...Dialogs.Postcard import Postcard
 
 TOGGLES = ["voice", "bell", "wind", "music", "mirror", "gentle"]
+# Lifetime access: these session kinds are paid once a Stripe key is set (server: Practice.PAID_KINDS).
+PAID_KINDS = {"lymph": "The lymph routine", "qigong": "The qigong flow", "full24": "The whole 24-step form",
+              "custom": "Build your own session"}
 
 
 class Session(SessionTemplate):
@@ -27,6 +30,7 @@ class Session(SessionTemplate):
         if kind == "morning" and not arg:
             arg = str(self.prefs.get("minutes") or 15)
         self._kind, self._arg = kind, arg
+        self._locked = kind in PAID_KINDS and not lifetime.unlocked()  # always False while the gate is off
         self._progress = tc.progress()
         self.S = self._compose()
         self.player = None
@@ -71,6 +75,10 @@ class Session(SessionTemplate):
 
     @handle("", "show")
     def _on_show(self, **event_args):
+        if self._locked:
+            lifetime.gate(PAID_KINDS[self._kind])
+            router.replace("practice")
+            return
         if self.player is None and not self.done.visible:
             self._start_player()
 

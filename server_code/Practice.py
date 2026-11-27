@@ -13,8 +13,10 @@ import anvil.tables as tables
 
 from . import common as C
 from . import DemoData
+from . import Lifetime
 
 KINDS = {"morning", "lymph", "qigong", "form", "full24", "move", "custom"}
+PAID_KINDS = {"lymph", "qigong", "full24", "custom"}  # lifetime access (client: Pages/Session PAID_KINDS)
 DAY_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 MOVE_RE = re.compile(r"^[a-z0-9-]{2,30}$")
 TIME_RE = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
@@ -182,6 +184,8 @@ def log_session(data, today=None):
     fields, err = clean_session(data)
     if err:
         return C.fail(err)
+    if fields["kind"] in PAID_KINDS and not Lifetime.unlocked(me):
+        return C.fail(Lifetime.LOCKED_MESSAGE)
     if C.rate_limited("log_session", 40, 3600):
         return C.fail("That's a lot of sessions in one hour. Rest a little and try again later.")
     r = app_tables.sessions.add_row(user=me, created=C.now(), source="app", is_demo=False, **fields)

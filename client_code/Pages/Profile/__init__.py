@@ -4,7 +4,7 @@ import anvil.js
 from anvil import *
 
 from ._anvil_designer import ProfileTemplate
-from ... import auth, router, state, tc
+from ... import auth, lifetime, router, state, tc
 
 TOGGLES = ["voice", "bell", "wind", "mirror", "trails", "gentle", "circle"]
 
@@ -19,6 +19,7 @@ class Profile(ProfileTemplate):
         self._show_theme()
         tc.progress()  # brings the account's settings into this browser
         self._practice(tc.prefs())
+        self.lifetime_link.visible = lifetime.gate_on()  # only once a Stripe key is set
         anvil.js.get_dom_node(self.time_box).setAttribute("type", "time")
         state.set_control_attr(self.time_box, "aria-label", "Morning time")
 
@@ -129,6 +130,9 @@ class Profile(ProfileTemplate):
     def reset_button_click(self, **event_args):
         r = auth.reset(state.me()["email"])
         state.toast(r["message"], "ok")
+
+    def lifetime_click(self, event):
+        lifetime.offer()
 
     def feedback_click(self, event):
         state.feedback()
