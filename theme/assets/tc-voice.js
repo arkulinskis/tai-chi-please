@@ -85,7 +85,7 @@
      dipping while the teacher speaks. Switched by the "Calm music" pref (prefs.music). */
   var M = function () { return window.ArkMusic; };
   TC.music = {
-    tracks: ['never-morning', 'divine-light', 'small-and-grand-wonder'],
+    tracks: ['never-morning', 'divine-light', 'small-and-grand-wonder', 'a-moment', 'coming-home'],
     start: function () { if (M()) M().play(TC.music.tracks, { volume: 0.3, fade: 3 }); },
     stop: function () { if (M()) M().stop(2); },
     pause: function () { if (M()) M().pause(); },
