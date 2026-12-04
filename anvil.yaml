@@ -386,7 +386,7 @@ native_deps:
     <script src="_/theme/tc-figure.js?v=1e0e457f4b"></script>
     <script src="_/theme/tc-moves.js?v=9a546e778d"></script>
     <script src="_/theme/tc-state.js?v=459841edc6"></script>
-    <script src="_/theme/tc-voice.js?v=db4e3108c0"></script>
+    <script src="_/theme/tc-voice.js?v=1ce4617939"></script>
     <script src="_/theme/tc-ui.js?v=87ad5a823b"></script>
 package_name: Tai_Chi_Please
 runtime_options:
