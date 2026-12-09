@@ -13,7 +13,7 @@ calls what, so changes don't need a re-read of the code. Regenerate it after eve
 
 **Where it lives:**
 - Folder `C:\Users\arkvi\Documents\CLAUDE\tai-chi-please-forms\` = the git clone of **github.com/arkulinskis/tai-chi-please**, branch `master`.
-  "git" layout: the folder *is* the Anvil app. Anvil pulls master; pushing is the deploy. Live: **https://tai-chi-please.anvil.app**.
+  "git" layout: the folder *is* the Anvil app. Anvil pulls master; pushing is the deploy. Live: **https://taichiplease.arvifun.com**.
 - Converted to native Anvil Forms on branch `forms` from the JavaScript-template version, merged to master
   2026-11-07. The old folder `tai-chi-please` (source layout + tools/deploy.py) is retired: its deploy.py refuses
   to run. Its old guide (`tai-chi-please\.claude\skills\taichiplease\SKILL.md`) still holds product recipes and content notes from the JavaScript

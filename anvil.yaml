@@ -286,9 +286,9 @@ metadata:
 name: Tai Chi Please
 native_deps:
   head_html: |
-    <script src="_/theme/legal-kit.js?v=086a739998"></script>
+    <script src="_/theme/legal-kit.js?v=a3f1353bd2"></script>
     <!-- seo:start (APP_MAKER/seo: edit seo/apps/taichiplease.json and run seo.py, not here) -->
-    <link rel="canonical" href="https://tai-chi-please.anvil.app/">
+    <link rel="canonical" href="https://taichiplease.arvifun.com/">
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
     <meta name="keywords" content="tai chi for beginners, morning tai chi, guided tai chi online, 24 step Yang form, qigong Eight Brocades, lymphatic self massage, gentle exercise for seniors, tai chi video alternative, mindful movement">
     <meta name="author" content="Arkvital">
@@ -297,16 +297,16 @@ native_deps:
     <meta property="og:title" content="Tai Chi Please: guided morning tai chi for beginners">
     <meta property="og:description" content="Gentle morning tai chi in a bamboo forest: guided sessions with a 3D teacher, qigong, lymph self-massage and the 24-step form. Start without signing up.">
     <meta property="og:locale" content="en_CA">
-    <meta property="og:url" content="https://tai-chi-please.anvil.app/">
-    <meta property="og:image" content="https://tai-chi-please.anvil.app/_/theme/og-image.png">
+    <meta property="og:url" content="https://taichiplease.arvifun.com/">
+    <meta property="og:image" content="https://taichiplease.arvifun.com/_/theme/og-image.png">
     <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="Tai Chi Please: A gentle morning tai chi practice in a bamboo forest">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Tai Chi Please: guided morning tai chi for beginners">
     <meta name="twitter:description" content="Gentle morning tai chi in a bamboo forest: guided sessions with a 3D teacher, qigong, lymph self-massage and the 24-step form. Start without signing up.">
-    <meta name="twitter:image" content="https://tai-chi-please.anvil.app/_/theme/og-image.png">
-    <link rel="alternate" type="text/plain" title="Tai Chi Please for AI assistants" href="https://tai-chi-please.anvil.app/llms.txt">
-    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Service", "@id": "https://tai-chi-please.anvil.app/#app", "name": "Tai Chi Please", "url": "https://tai-chi-please.anvil.app/", "description": "Gentle morning tai chi in a bamboo forest: guided sessions with a 3D teacher, qigong, lymph self-massage and the 24-step form. Start without signing up.", "image": "https://tai-chi-please.anvil.app/_/theme/og-image.png", "serviceType": "A gentle morning tai chi practice in a bamboo forest", "provider": {"@id": "https://arkvital.com/#org"}, "areaServed": "Worldwide", "availableChannel": {"@type": "ServiceChannel", "serviceUrl": "https://tai-chi-please.anvil.app/", "name": "Web browser", "availableLanguage": "en"}, "audience": {"@type": "Audience", "audienceType": "Beginners and anyone who wants a gentle morning movement practice"}}, {"@type": "WebSite", "@id": "https://tai-chi-please.anvil.app/#site", "url": "https://tai-chi-please.anvil.app/", "name": "Tai Chi Please", "publisher": {"@id": "https://arkvital.com/#org"}}, {"@type": "Organization", "@id": "https://arkvital.com/#org", "name": "Arkvital", "url": "https://arkvital.com", "email": "arkvital@outlook.com", "address": {"@type": "PostalAddress", "addressLocality": "Montreal", "addressRegion": "QC", "addressCountry": "CA"}}]}</script>
+    <meta name="twitter:image" content="https://taichiplease.arvifun.com/_/theme/og-image.png">
+    <link rel="alternate" type="text/plain" title="Tai Chi Please for AI assistants" href="https://taichiplease.arvifun.com/llms.txt">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Service", "@id": "https://taichiplease.arvifun.com/#app", "name": "Tai Chi Please", "url": "https://taichiplease.arvifun.com/", "description": "Gentle morning tai chi in a bamboo forest: guided sessions with a 3D teacher, qigong, lymph self-massage and the 24-step form. Start without signing up.", "image": "https://taichiplease.arvifun.com/_/theme/og-image.png", "serviceType": "A gentle morning tai chi practice in a bamboo forest", "provider": {"@id": "https://arkvital.com/#org"}, "areaServed": "Worldwide", "availableChannel": {"@type": "ServiceChannel", "serviceUrl": "https://taichiplease.arvifun.com/", "name": "Web browser", "availableLanguage": "en"}, "audience": {"@type": "Audience", "audienceType": "Beginners and anyone who wants a gentle morning movement practice"}}, {"@type": "WebSite", "@id": "https://taichiplease.arvifun.com/#site", "url": "https://taichiplease.arvifun.com/", "name": "Tai Chi Please", "publisher": {"@id": "https://arkvital.com/#org"}}, {"@type": "Organization", "@id": "https://arkvital.com/#org", "name": "Arkvital", "url": "https://arkvital.com", "email": "arkvital@outlook.com", "address": {"@type": "PostalAddress", "addressLocality": "Montreal", "addressRegion": "QC", "addressCountry": "CA"}}]}</script>
     <noscript><div class="seo-noscript">
     <h1>Tai Chi Please: guided morning tai chi for beginners</h1>
     <p>Gentle morning tai chi in a bamboo forest: guided sessions with a 3D teacher, qigong, lymph self-massage and the 24-step form. Start without signing up.</p>
@@ -315,7 +315,7 @@ native_deps:
     <p>Who it's for: Beginners and anyone who wants a gentle morning movement practice</p>
     <h2>What it does</h2><ul><li>Morning flows of 7, 15 or 25 minutes</li><li>A 3D teacher you can turn, mirror and slow down</li><li>Lymph self-massage and qigong (the Eight Brocades)</li><li>A learning path through the 24-step Yang form</li><li>A natural recorded voice guiding every session</li><li>A practice journal and streak</li></ul>
     <h2>Questions</h2><h3>Do I need any experience?</h3><p>No. Sessions start with a warm-up and the path teaches the 24-step form one move at a time.</p><h3>Can I start without an account?</h3><p>Yes. Do a 7-minute session right away; sign up only to keep your journal and path.</p><h3>What is the lymph flow?</h3><p>A 9-minute sequence of gentle lymphatic self-massage, demonstrated by the teacher.</p>
-    <p><a href="https://tai-chi-please.anvil.app/about">About Tai Chi Please</a> &middot; <a href="https://tai-chi-please.anvil.app/llms.txt">Tai Chi Please for AI assistants</a> &middot; Made by <a href="https://arkvital.com">Arkvital</a>, Montreal, Canada. Tai Chi Please needs JavaScript in your browser.</p>
+    <p><a href="https://taichiplease.arvifun.com/about">About Tai Chi Please</a> &middot; <a href="https://taichiplease.arvifun.com/llms.txt">Tai Chi Please for AI assistants</a> &middot; Made by <a href="https://arkvital.com">Arkvital</a>, Montreal, Canada. Tai Chi Please needs JavaScript in your browser.</p>
     </div></noscript>
     <!-- seo:end -->
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">

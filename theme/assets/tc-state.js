@@ -164,7 +164,7 @@
     out.push('<text x="1008" y="1214" text-anchor="end" font-family="' + SANS + '" font-size="30" fill="' + PC.muted + '">' + mins + ' min of tai chi today</text>');
     // the invitation
     out.push('<path d="M72 1250H1008" stroke="' + PC.line + '" stroke-width="2"/>');
-    out.push('<text x="72" y="1300" font-family="' + SANS + '" font-size="30" fill="' + PC.ink + '">Try a 7-minute morning: <tspan font-weight="700" fill="' + PC.brand + '">' + xesc(o.host || 'tai-chi-please.anvil.app') + '</tspan></text>');
+    out.push('<text x="72" y="1300" font-family="' + SANS + '" font-size="30" fill="' + PC.ink + '">Try a 7-minute morning: <tspan font-weight="700" fill="' + PC.brand + '">' + xesc(o.host || 'taichiplease.arvifun.com') + '</tspan></text>');
     out.push('<text x="1008" y="1300" text-anchor="end" font-family="' + SERIF + '" font-size="30" font-weight="700" fill="' + PC.accent + '">Tai Chi Please</text>');
     out.push('</svg>');
     return out.join('');

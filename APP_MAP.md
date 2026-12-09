@@ -6,7 +6,7 @@
 around them with an offset instead of whole files.
 
 **What it is:** Gentle morning tai chi in a bamboo forest: guided sessions with a 3D teacher, qigong, lymph self-massage and the 24-step form. Start without signing up.
-**Live:** https://tai-chi-please.anvil.app · **Repo:** github.com/arkulinskis/tai-chi-please · **Layout:** native Anvil Forms · **Deploy:** master
+**Live:** https://taichiplease.arvifun.com · **Repo:** github.com/arkulinskis/tai-chi-please · **Layout:** native Anvil Forms · **Deploy:** master
 **Guide** (workflow, design rules, product knowledge): `.claude/skills/taichiplease/SKILL.md`
 
 ## How to change it

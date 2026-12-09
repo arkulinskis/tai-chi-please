@@ -58,7 +58,7 @@ SEO = {
    "A 9-minute sequence of gentle lymphatic self-massage, demonstrated by the teacher."
   ]
  ],
- "site": "https://tai-chi-please.anvil.app",
+ "site": "https://taichiplease.arvifun.com",
  "updated": "2026-11-16",
  "icon": "icon-512.png",
  "colors": {
