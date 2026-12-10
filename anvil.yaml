@@ -279,10 +279,9 @@ db_schema:
     server: full
     title: Users
 metadata:
-  description: 'Gentle morning tai chi in a bamboo forest: guided sessions with a 3D teacher, qigong, lymph self-massage and
-    the 24-step form. Start without signing up.'
-  logo_img: asset:icon-512.png
-  title: 'Tai Chi Please: guided morning tai chi for beginners'
+  description: "Gentle morning tai chi in a bamboo forest: guided sessions with a 3D teacher, qigong, lymph self-massage and the 24-step form. Start without signing up."
+  logo_img: "asset:icon-512.png"
+  title: "Tai Chi Please: guided morning tai chi for beginners"
 name: Tai Chi Please
 native_deps:
   head_html: |
