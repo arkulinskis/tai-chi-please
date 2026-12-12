@@ -10,6 +10,7 @@ import re
 import anvil.server
 from anvil.tables import app_tables
 import anvil.tables as tables
+import anvil.tables.query as q
 
 from . import common as C
 from . import DemoData
@@ -138,7 +139,8 @@ def _today(value):
 def circle():
     """Who practised in the last 24 hours: a count for everyone, first names only for people who opted in."""
     since = C.now() - dt.timedelta(hours=24)
-    rows = [r for r in app_tables.sessions.search(tables.order_by("created", ascending=False)) if r["created"] and r["created"] >= since]
+    rows = [r for r in app_tables.sessions.search(tables.order_by("created", ascending=False),
+                                                              created=q.greater_than_or_equal_to(since)) if r["created"] and r["created"] >= since]
     people, names = [], []
     for r in rows:
         u = r["user"]
