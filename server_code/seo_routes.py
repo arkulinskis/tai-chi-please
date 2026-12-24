@@ -59,7 +59,133 @@ SEO = {
   ]
  ],
  "site": "https://taichiplease.arvifun.com",
- "updated": "2026-12-09",
+ "guides": [
+  {
+   "path": "/tai-chi-for-beginners",
+   "title": "Tai chi for beginners: a gentle morning routine",
+   "description": "Start tai chi at home: posture basics, a 7-minute morning routine, the Eight Brocades explained one by one, and how to learn the 24-step form.",
+   "intro": [
+    "You don't need special clothes, a teacher in the room or good balance to begin tai chi. You need a flat floor, about two metres of space and seven quiet minutes.",
+    "This is general information, not medical advice. Ask a doctor first if you have a health condition, a recent injury or trouble with balance, and keep a chair within reach."
+   ],
+   "sections": [
+    {
+     "h2": "Four habits to start with",
+     "paras": [
+      "Stand with your feet hip-width apart and your knees soft, never locked.",
+      "Let your shoulders drop and imagine a thread lifting the top of your head.",
+      "Move your weight fully onto one foot before you lift the other.",
+      "Breathe through the nose at your own speed. If you are holding your breath, the movement is too big."
+     ]
+    },
+    {
+     "h2": "A 7-minute morning",
+     "paras": [],
+     "table": {
+      "head": [
+       "Minutes",
+       "Do this"
+      ],
+      "rows": [
+       [
+        "0-1",
+        "Stand still, breathe, notice your feet"
+       ],
+       [
+        "1-3",
+        "Loosen neck, shoulders, waist and knees with slow circles"
+       ],
+       [
+        "3-6",
+        "One movement, repeated slowly on both sides"
+       ],
+       [
+        "6-7",
+        "Stand still again, hands on the lower belly"
+       ]
+      ]
+     },
+     "after": [
+      "Seven minutes every day teaches more than an hour on Sunday."
+     ]
+    },
+    {
+     "h2": "The Eight Brocades",
+     "paras": [
+      "This old qigong set is a friendly place to start, because each exercise stands alone. Names vary a little between teachers."
+     ],
+     "table": {
+      "head": [
+       "Order",
+       "Exercise"
+      ],
+      "rows": [
+       [
+        "1",
+        "Hold up the sky with both hands"
+       ],
+       [
+        "2",
+        "Draw the bow to both sides"
+       ],
+       [
+        "3",
+        "Raise one arm, then the other"
+       ],
+       [
+        "4",
+        "Look back over each shoulder"
+       ],
+       [
+        "5",
+        "Sway the head and hips"
+       ],
+       [
+        "6",
+        "Reach down to the feet"
+       ],
+       [
+        "7",
+        "Punch slowly with a strong gaze"
+       ],
+       [
+        "8",
+        "Rise on the toes and drop the heels"
+       ]
+      ]
+     }
+    },
+    {
+     "h2": "Then learn the 24-step form",
+     "paras": [
+      "The 24-step Yang form, also called the simplified form, was put together in China in 1956 so that more people could learn it. Learn one movement at a time and add the next only when the last feels easy."
+     ]
+    },
+    {
+     "h2": "Practise with a teacher you can turn around",
+     "paras": [
+      "In Tai Chi Please, an animated 3D teacher shows every movement. You can look from any side, mirror it or slow it down. There are 7, 15 and 25 minute flows, the Eight Brocades, and a path through the 24 steps. You can do a session without signing up."
+     ]
+    }
+   ],
+   "faq": [
+    [
+     "What is the difference between tai chi and qigong?",
+     "Tai chi is a martial art practised slowly as one long flowing form. Qigong is a wider family of breathing and movement exercises, often repeated one at a time."
+    ],
+    [
+     "Can I do tai chi in a small room?",
+     "Yes. Qigong needs only the space you stand in. For the 24-step form, turn around when you run out of room."
+    ]
+   ]
+  }
+ ],
+ "hub": [
+  "ArviFun",
+  "https://arvifun.com/",
+  "Games, creative studios and apps for doing things together with friends and family."
+ ],
+ "updated": "2026-12-23",
  "icon": "icon-512.png",
  "colors": {
   "bg": "#2e6a44",
@@ -144,6 +270,8 @@ def llms_txt(o):
     pages = [[g["title"], g["path"]] for g in guides()] + list(s.get("pages") or [])
     if pages:  # more pages worth reading: [title, path]
         out += ["## Pages", ""] + ["- [%s](%s%s)" % (n, o, p) for n, p in pages] + [""]
+    for sec in s.get("hub_sections") or []:
+        out += ["## %s" % sec["name"], ""] + ["- [%s](%s): %s" % (n, u, d) for n, u, d in sec["apps"]] + [""]
     if s.get("same_as"):
         out += ["## %s elsewhere" % s["name"], ""] + ["- %s" % u for u in s["same_as"]] + [""]
     if s.get("keywords"):
@@ -315,9 +443,22 @@ Questions: <a href="mailto:arkvital@outlook.com">arkvital@outlook.com</a>. A sho
        "desc": e(s["description"]), "kw": e(", ".join(s.get("keywords", []))), "o": e(o), "icon": e(s.get("icon", "og-image.png")),
        "ld": _ld(o), "style": _style(), "title": e(s["title"]), "paras": paras, "who": who,
        "dis": ("<p>%s</p>" % e(s["disambiguation"])) if s.get("disambiguation") else "",
-       "guide_block": _guide_list(o) + "\n" if guides() else "",
+       "guide_block": (_guide_list(o) + "\n" if guides() else "") + _apps_list() + _hub_link(),
        "feat_block": ("<h2>What you can do</h2><ul>%s</ul>" % feats) if feats else "",
        "faq_block": ("<h2>Questions</h2>%s" % faq) if faq else ""}
+
+
+def _apps_list():
+    """Hub sites only (from portfolio.json): plain links to every app of the hub, so crawlers find them without JavaScript."""
+    e = html.escape
+    return "".join("<h2>%s</h2><ul>%s</ul>\n" % (e(sec["name"]), "".join(
+        '<li><a href="%s">%s</a>: %s</li>' % (e(u), e(n), e(d)) for n, u, d in sec["apps"])) for sec in SEO.get("hub_sections") or [])
+
+
+def _hub_link():
+    """Apps that belong to a hub (portfolio.json): one plain link back to it."""
+    h, e = SEO.get("hub"), html.escape
+    return '<p>%s is part of <a href="%s">%s</a>: %s</p>\n' % (e(SEO["name"]), e(h[1]), e(h[0]), e(h[2])) if h else ""
 
 
 def _guide_list(o, skip=None):
