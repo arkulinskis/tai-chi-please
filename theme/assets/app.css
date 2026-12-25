@@ -1272,3 +1272,8 @@ anvil-dropzone { display: contents; }
 .ly-order { gap: 14px; }
 .ly-map.tc-stage { background: none; overflow: visible; border-radius: 0; }
 .ly-map .tc-bg { -webkit-mask-image: radial-gradient(ellipse 50% 54% at 50% 50%, #000 45%, transparent 100%); mask-image: radial-gradient(ellipse 50% 54% at 50% 50%, #000 45%, transparent 100%); }
+.ss-done-head { padding-bottom: 20px; }
+.ss-done > .ui-row { padding-top: 22px; border-top: 1px solid var(--c-line); }
+.ss-chips > span { gap: 0; }
+.ss-chips .ic { margin-right: 7px; }
+.ss-grove svg { overflow: visible; }

@@ -267,7 +267,7 @@ class Session(SessionTemplate):
         fb = data.get("feel_before")
         self.before_line.visible = bool(fb)
         self.before_line.text = "Before: " + tc.feel_name(fb) if fb else ""
-        self.guest_card.visible = not me
+        self.guest_card.visible = not me and not too_short
         self.home_link.visible = bool(me)
         self.more_link.visible = not me
         self.journal_link.visible = bool(me)
