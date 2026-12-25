@@ -276,7 +276,7 @@
         function at(hh) { var u = ss(4, 42, hh), lat = norm(lerp(latH, latC, u)), fd = norm(cross(lat, up)); return [add(J.pel, up, hh), norm(cross(up, fd)), fd]; }
         JACKET.forEach(function (r, n) {
           var hh = r[0] < 0 ? r[0] * (1 - .72 * f) : r[0], a = at(hh), low = ss(4, -12, r[0]);
-          jacket.ring(n, a[0], a[1], a[2], r[1] + (r[0] > 20 && r[0] < 46 ? br : 0), r[2] + low * (g * 3.4 + f * 3.4) + (r[0] > 20 && r[0] < 46 ? br * 1.4 : 0), r[2]);
+          jacket.ring(n, a[0], a[1], a[2], r[1] + (r[0] > 20 && r[0] < 46 ? br : 0), r[2] + low * (1.9 + g * 3 + f * 2.6) + (r[0] > 20 && r[0] < 46 ? br * 1.4 : 0), r[2]);
         });
         jacket.done();
         [[6.9, 12.6, 9.2], [7, 14, 10.2], [9.2, 13.7, 10], [11.4, 13.5, 9.9], [11.5, 12.5, 9.2]].forEach(function (r, n) { var a = at(r[0]); sash.ring(n, a[0], a[1], a[2], r[1], r[2]); }); sash.done();

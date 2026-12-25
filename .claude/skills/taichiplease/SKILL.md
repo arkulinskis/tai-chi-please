@@ -160,3 +160,11 @@ Sign-up keeps the tick box (`legal.consent_field()` in Pages/Auth). Feedback = P
 - Client and server modules share ONE Python package: a server module can't have the same name as a client
   package or module (server `Items.py` + client `Items/` = "Cannot resolve imported module"). The template's example
   server module is `ExampleItems.py` for that reason.
+
+## New Dawn (2026-12-25)
+
+- `tc-nd.js` = the 3D teacher (TC.teach3d) over TC.Figure, which stays the clock and the joints. `.tc-open` = a stage without a box.
+- A new or changed spoken line (moves, tips, SEATED_TEXT) needs `python tools/make_voice.py` (records only new lines), then `python tools/assets.py`.
+- Programs, link cues and the seated wording live in `tc-moves.js`; program ids, lengths and which are paid are repeated in
+  `Practice.PROGRAMS` (server). Progress (`programs`, `drill`, `rhythm`) sits in `users.prefs`, no table changes.
+- Lists that lead somewhere use `Items/LinkRow`, not cards.

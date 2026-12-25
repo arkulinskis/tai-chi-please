@@ -9,24 +9,31 @@ A gentle morning practice in a bamboo forest: guided tai chi, qigong and lymphat
 
 Keep this list current: it is the first thing read before every change.
 
-**The teacher:** a small 3D figure in a tai chi outfit (jade jacket, gold sash, hair bun, calm closed eyes), drawn in SVG.
+**The teacher:** a small 3D figure in a tai chi outfit (jade jacket, gold sash, hair bun, calm closed eyes), in real 3D
+(three.js, `theme/assets/tc-nd.js`; the SVG drawing stays as the first frame, the stills and the fallback without WebGL).
 Poses are keyframes (pelvis, waist turn, hand and foot targets); arms and legs are solved with inverse kinematics, the
 scene is projected with an orbiting camera and depth-sorted. Drag to look around; front / side / back / three-quarter views;
 mirror mode; 0.5x / 0.75x speed; golden hand trails. It stands in a bamboo forest backdrop (morning sun and mist in light
 mode, moonlit grove in dark mode, swaying stalks).
 
 **For everyone (no account needed):**
-- **Landing:** the teacher cycling through form moves in the hero, "A morning in the forest" arc, features, the lymph section
-  (teacher doing the neck massage), FAQ, the live "N people practised today" badge. Main button: a 7-minute session now.
-- **Practice** (`#practice`): Morning flow 7/15/25 min (warm-up, qigong, lymph self-massage, your next form move, stillness),
+- **Landing:** the teacher cycling through form moves in an open forest (front / side / back buttons), "A morning in the forest"
+  (pick one of five moments, standing or on a chair), the order drill, the programs, the lymph section, FAQ, the live "N people practised today" badge. Main button: a 7-minute session now.
+- **Practice** (`#practice`): Morning flow 3/7/15/25 min (warm-up, qigong, lymph self-massage, your next form move, stillness),
   Lymph flow (9 min), Morning qigong (5 of the Eight Brocades), Form practice, the whole 24-step form, Build your own
   (pick any moves), and the morning thought (a Taoist / tai chi line that changes daily).
+- **On a chair** (`#session/seated/5`, `/10`; free): the whole practice sitting, with its own spoken words (SEATED_TEXT, TC.moveFor).
+- **Programs** (`#program/<id>`; TC.PROGRAMS): First seven mornings and Seven mornings on a chair (free), The 24 steps in eight
+  weeks (40), Eight Brocades (21), Quiet feet (14) (lifetime access from morning 2). No dates, so nothing is ever missed.
+- **What comes next?** (`#recall`; Pages/Recall): the order of the form, join by join, with a body cue for each of the 23 joins;
+  the first two sections are free, the rest is lifetime access. **All Eight Brocades** (`#session/brocades`, lifetime access).
+- **Lifetime access:** one payment ($29, `server_code/lifetime_config.py`); everything is open until a Stripe key is set.
 - **Session player** (`#session/...`, full screen): intro with "how do you feel?" and sound settings; the teacher performs each
   step while its instruction lights up; breathing orb (follows the move's in/out breath, or a natural 4-in / 5-out rhythm);
   spoken guidance (a natural recorded voice: every line pre-recorded with the open-source Kokoro model, played in a queue so
   no line is cut off; welcome, each step once, "other side", the tip, then gentle breath cues), a singing-bowl bell between steps (Web Audio), optional forest wind sound; screen wake
   lock; segmented progress bar; prev / pause / next, view and speed; space and arrow keys. Done screen: a red "好" seal,
-  minutes, moves, streak, the grove growing a stalk, "how do you feel now?", a journal note. Form moves show a small
+  minutes, moves, mornings this week, the grove growing a stalk, "how do you feel now?", a journal note. Form moves show a small
   "Feet first" footprint map in the step panel.
 - **Morning postcard** (done screen, guests too, 2026-11-20): "Make a postcard" paints a 1080 x 1350 picture on the device
   (TC.postcard: the bamboo stage with the teacher in the move of the day, the 好 seal, today's thought, the grove,
@@ -37,7 +44,7 @@ mode, moonlit grove in dark mode, swaying stalks).
   (Bouncing on the toes) for quiet standing; 8 harder moves get a text-only easier version; "Keep a chair beside you, and
   stop if anything hurts." A FAQ line on the landing page.
 - **Learn** (`#learn`): Your path (the 24-step form in six stages: Seed, Shoot, Stalk, Node, Leaf, Grove; a move is learned
-  after 3 sessions), All moves (43, by category, each with a still of its most telling moment), The 24 steps (the form in
+  after 3 sessions), All moves (48, by category, each with a still of its most telling moment), The 24 steps (the form in
   order), Lymph guide (body map with numbered points on the teacher, the order, four rules, who should ask a doctor first).
 - **Move** (`#move/<id>`): one move up close, steps lighting up with the animation, Chinese name + pinyin, form step numbers,
   breath badge, "Practise it, 3 minutes", previous / next. **Feet first** (form moves, 2026-11-20): a top-down footprint map
@@ -48,8 +55,8 @@ mode, moonlit grove in dark mode, swaying stalks).
 - Sign-up / sign-in, the feedback form, Privacy & Terms (`#legal`).
 
 **For members:**
-- **Today** (`#home`): greeting + morning thought, start button with the preferred length, streak / sessions / minutes /
-  mood lift, the grove (one bamboo stalk per morning over 4 weeks; streaks grow taller), this week, next move on the path,
+- **Today** (`#home`): greeting + morning thought, start button with the preferred length, the week with a chosen rhythm
+  (3, 5 or 7 mornings; no streak to lose), the grove (one bamboo stalk per morning over 4 weeks), next move, program and drill,
   the morning circle (count of people who practised in 24 h, first names only of those who opted in), the daily calendar
   reminder (.ics download), recent sessions.
 - **Journal** (`#journal`): stats, month calendar of mornings, every session with feeling before -> after and a note;

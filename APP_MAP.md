@@ -27,7 +27,7 @@ around them with an offset instead of whole files.
 
 <!-- NOTES: hand-written, kept when the map is regenerated -->
 - **Engines stay JavaScript** (theme/assets, moved unchanged from the old web/pages/_*.html): `tc-figure.js` (TC.Figure: the
-  3D teacher, IK + projected SVG; TC.stage bamboo backdrop; bell, wind), `tc-moves.js` (all 43 moves: text + keyframes,
+  3D teacher, IK + projected SVG; TC.stage bamboo backdrop; bell, wind), `tc-moves.js` (all 48 moves: text + keyframes,
   TC.FORM24, TC.STAGES, TC.compose = session recipes, TC.local = guest sessions in localStorage), `tc-voice.js` (recorded
   Kokoro clips theme/assets/vo-<hash>.mp3 + TC.music via ArkMusic), `tc-state.js` (grove SVG, hero frame for stills, .ics
   reminder), `ark-music.js` (synced copy, don't edit). **`tc-ui.js`** is new: `TC.mountStage` (used by Components/Stage),
@@ -41,7 +41,7 @@ around them with an offset instead of whole files.
   in `users.prefs` when signed in (`save_prefs`); guests' progress comes from `taichiplease.guest.sessions`; Today imports
   them into the account (`import_guest_sessions`). Days are the browser's local date (`TC.today()`).
 - **Components/Stage** makes its figure on `show` and stops it on `hide` (a figure whose SVG leaves the page stops itself);
-  put it inside a `.tc-stage` div. Learn's thumbnails are 43 still Stages (`still=True`, TC.heroTime picks the frame).
+  put it inside a `.tc-stage` div. Learn's thumbnails are 48 still Stages (`still=True`, TC.heroTime picks the frame).
 - **Voice**: changing any spoken text (a move's name/steps/tip, TC.CUES) needs `python tools/make_voice.py` (Kokoro;
   reads the lines from tc-figure/moves/voice.js). All 200 lines have clips.
 - Contrast facelift: `--c-faint` #5c695d / #829386, `--c-good` #2c774b, `--c-warn` #925d00, dark `--c-seal` #b4432f

@@ -82,6 +82,11 @@ class Recall(RecallTemplate):
             return
         window.document.addEventListener("keydown", self._keys)
         self._listening = True
+        window.setTimeout(anvil.js.report_exceptions(self._begin), 0)  # after the page is up: the offer dialog must not hold back the router
+
+    def _begin(self):
+        if not self._listening:
+            return
         if self.set not in [s["key"] for s in tc.catalog()["link_sets"][:FREE_SETS]] and not lifetime.gate("What comes next? for the whole form"):
             router.replace("recall")
             router.show()
@@ -204,7 +209,7 @@ class Recall(RecallTemplate):
         state.heading(self.f_title, 1)
         missed = [link for link, miss in self._asked if miss]
         self.f_line.text = ("Every join held. The next step is to feel them: practise the section standing up." if not missed else
-                            "These are the joins to look at again. They come back in Your shaky joins until they hold.")
+                            "These are the joins to look at again. A join holds after two clean answers.")
         self.f_missed.items = [{"a": tc.form_step(i)["name"], "b": tc.form_step(i + 1)["name"], "n": i,
                                 "cue": tc.catalog()["links"][i - 1]} for i in missed]
         ids = []

@@ -203,7 +203,7 @@ ps = call("admin_practice_stats")
 assert ps["today"] >= 4 and ps["guest_imports"] == 2 and ps["real"] == 5 and len(ps["per_day"]) == 14 and ps["top_moves"]
 ok(call("demo_remove"))
 assert M["DemoData"].state() == "removed" and not T.users.search(is_demo=True) and not T.sessions.search(is_demo=True)
-assert len(T.sessions.search()) == 3, "removing demo data keeps real sessions"
+assert len(T.sessions.search()) == 5, "removing demo data keeps real sessions"
 as_user(None)
 assert call("get_circle")["count"] == 2
 assert M["DemoData"].state() == "removed", "removed demo data doesn't come back by itself"
@@ -213,7 +213,7 @@ ok(call("demo_load"))
 n_demo = len(T.sessions.search(is_demo=True))
 ok(call("demo_load"))
 assert len(T.sessions.search(is_demo=True)) == n_demo, "reloading replaces the demo instead of doubling it"
-assert call("admin_overview")["sessions"] == n_demo + 3
+assert call("admin_overview")["sessions"] == n_demo + 5
 
 # ---------------------------------------------------------------------------------- Privacy & Terms
 if "legal_server" in M:
@@ -232,6 +232,8 @@ for name, (f, need) in sorted(anvil.server.CALLABLES.items()):
     assert need, "%s is callable by anyone: add require_user=True (or list it in PUBLIC in test_server.py)" % name
 
 # two first visitors at once: only one of them may load the demo data
-assert M["DemoData"]._claim() is True and M["DemoData"]._claim() is False
+for row in T.app_settings.search():
+    row.delete()
+assert M["DemoData"].state() == "never" and M["DemoData"]._claim() is True and M["DemoData"]._claim() is False
 
 print("ALL OK (%d server functions)" % len(anvil.server.CALLABLES))
