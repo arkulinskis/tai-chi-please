@@ -62,5 +62,5 @@ class Learn(LearnTemplate):
         for mid, name in LYMPH:
             about = (tc.move(mid) or {}).get("about") or ""
             first = about.split(". ")[0].rstrip(".")
-            rows.append({"n": len(rows) + 1, "id": mid, "name": name, "text": ", " + first + "."})
+            rows.append({"n": len(rows) + 1, "id": mid, "name": name, "text": first + "."})
         self.lymph_steps.items = rows

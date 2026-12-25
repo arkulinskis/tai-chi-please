@@ -60,21 +60,21 @@
     <div class="ss-chips" anvil:name="chips">
       <span><i class="ic ic-clock"></i><anvil-component type="Label" name="chip_time" prop:role='["inherit"]'></anvil-component></span>
       <span><i class="ic ic-bamboo"></i><anvil-component type="Label" name="chip_moves" prop:role='["inherit"]'></anvil-component></span>
-      <span anvil:name="streak_chip"><i class="ic ic-flame"></i><anvil-component type="Label" name="chip_streak" prop:role='["inherit"]'></anvil-component></span>
+      <span anvil:name="streak_chip"><i class="ic ic-calendar"></i><anvil-component type="Label" name="chip_streak" prop:role='["inherit"]'></anvil-component></span>
     </div>
     <a class="ss-prog" href="#program" anvil:name="program_box"><i class="ic ic-calendar"></i><span>
       <anvil-component type="Label" name="program_line" prop:role='["strong"]'></anvil-component>
       <anvil-component type="Label" name="program_next" prop:role='["fine-print"]'></anvil-component></span><i class="ic ic-arrow"></i>
     </a>
-    <div class="ui-card" anvil:name="grove_card">
+    <div class="ss-sec ss-grove" anvil:name="grove_card">
       <div class="ui-row between"><h3 class="card-h">Your grove</h3><span class="small muted">One stalk for every morning</span></div>
       <anvil-component type="Tai_Chi_Please.Components.Grove" name="grove" prop:grow="true"></anvil-component>
     </div>
-    <div class="ui-card ss-card-pc" anvil:name="postcard_card">
+    <div class="ss-sec ss-card-pc" anvil:name="postcard_card">
       <div class="ss-pc-text"><h3 class="card-h">Send a postcard from the grove</h3><p class="small muted">A picture of this morning with today's thought, to share or keep. Made on this device.</p></div>
       <anvil-component type="Button" name="postcard_button" prop:text="Make a postcard" prop:role='["btn", "btn-primary", "ic-image"]'></anvil-component>
     </div>
-    <div class="ui-card ui-stack" anvil:name="after_card">
+    <div class="ss-sec ui-stack" anvil:name="after_card">
       <h3 class="card-h">How do you feel now?</h3>
       <anvil-component type="Label" name="before_line" prop:role='["fine-print"]'></anvil-component>
       <anvil-component type="Tai_Chi_Please.Components.FeelPicker" name="feel_after" prop:label="How do you feel now?"></anvil-component>
@@ -83,9 +83,9 @@
       </label>
       <div class="ui-row end"><anvil-component type="Button" name="save_button" prop:text="Save" prop:role='["btn", "btn-primary", "ic-check"]'></anvil-component></div>
     </div>
-    <div class="ui-card ss-join" anvil:name="guest_card">
+    <div class="ss-sec ss-join" anvil:name="guest_card">
       <h3>Keep growing your grove</h3>
-      <p class="muted">This session is saved on this device. Create a free account to keep your journal, your streak and your place on the path on every device. Your sessions come with you.</p>
+      <p class="muted">This session is saved on this device. Create a free account to keep your journal, your week and your place on the path on every device. Your sessions come with you.</p>
       <div class="ui-row"><a class="ui-btn primary" href="#auth/signup"><i class="ic ic-leaf"></i>Create a free account</a><a class="ui-btn ghost" href="#practice">Maybe later</a></div>
     </div>
     <div class="ui-row">

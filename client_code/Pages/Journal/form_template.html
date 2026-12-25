@@ -6,15 +6,12 @@
         <a class="ui-btn primary" href="#practice"><i class="ic ic-play"></i>Practise</a>
       </div>
       <div class="jn-top">
-        <div class="jn-stats">
-          <div class="ui-card tight ui-stat"><anvil-component type="Label" name="s_streak" prop:role='["jn-num"]'></anvil-component><span>day streak</span></div>
-          <div class="ui-card tight ui-stat"><anvil-component type="Label" name="s_best" prop:role='["jn-num"]'></anvil-component><span>best streak</span></div>
-          <div class="ui-card tight ui-stat"><anvil-component type="Label" name="s_sessions" prop:role='["jn-num"]'></anvil-component><span>sessions</span></div>
-          <div class="ui-card tight ui-stat"><anvil-component type="Label" name="s_minutes" prop:role='["jn-num"]'></anvil-component><span>minutes</span></div>
-          <div class="ui-card tight ui-stat"><anvil-component type="Label" name="s_days" prop:role='["jn-num"]'></anvil-component><span>mornings</span></div>
-          <div class="ui-card tight ui-stat"><anvil-component type="Label" name="s_lift" prop:role='["jn-num"]'></anvil-component><span>average mood lift</span></div>
+        <div class="jn-sum">
+          <anvil-component type="Label" name="rhythm" prop:role='["jn-rhythm"]'></anvil-component>
+          <anvil-component type="Label" name="summary" prop:role='["muted"]'></anvil-component>
+          <anvil-component type="Label" name="lift_line" prop:role='["muted"]'></anvil-component>
         </div>
-        <div class="ui-card">
+        <div class="jn-month-box">
           <div class="jn-cal-head">
             <anvil-component type="Button" name="prev_month" prop:text="Previous month" prop:role='["btn", "btn-ghost", "btn-icon", "ic-back"]'></anvil-component>
             <div class="jn-month-name">

@@ -48,9 +48,9 @@
   function rotZ(p, a) { var c = Math.cos(a), s = Math.sin(a); return [p[0] * c - p[1] * s, p[0] * s + p[1] * c, p[2]]; }
 
   /* Two-bone IK: from root `a` towards target `t` with bone lengths l1, l2; the middle joint bends towards `pole`. */
-  function ik(a, t, l1, l2, pole) {
+  function ik(a, t, l1, l2, pole, near) {
     var d = sub(t, a), dist = len(d), dir = norm(d);
-    var reach = Math.max(Math.abs(l1 - l2) + .5, Math.min(l1 + l2 - .2, dist));
+    var reach = Math.max(near || Math.abs(l1 - l2) + .5, Math.min(l1 + l2 - .2, dist));
     var end = add(a, mul(dir, reach));
     var cosA = (l1 * l1 + reach * reach - l2 * l2) / (2 * l1 * reach);
     cosA = Math.max(-1, Math.min(1, cosA));
@@ -67,10 +67,10 @@
   /* A pose. Hands are [x, y, z] in the torso's frame from the middle of the shoulder line (x = the figure's left,
      y = up, z = forward). Feet are [x, z, lift, yaw degrees, toe up 0..1] on the ground in world space. The figure
      faces +z; positive yaw turns it to its left. */
-  var BASE = { px: 0, pz: 0, sink: 0, hy: 0, wy: 0, lean: 0, side: 0, hdy: 0, hdp: 0, sh: 0,
+  var BASE = { px: 0, pz: 0, sink: 0, hy: 0, wy: 0, lean: 0, side: 0, hdy: 0, hdp: 0, sh: 0, le: 0, re: 0,
     lh: [20, -54, 5], rh: [-20, -54, 5], lf: [9, 0, 0, 4, 0], rf: [-9, 0, 0, -4, 0] };
   TC.BASE = BASE;
-  var KEYS = ['px', 'pz', 'sink', 'hy', 'wy', 'lean', 'side', 'hdy', 'hdp', 'sh'];
+  var KEYS = ['px', 'pz', 'sink', 'hy', 'wy', 'lean', 'side', 'hdy', 'hdp', 'sh', 'le', 're'];  // le, re: an elbow lifted out to shoulder level (1), hanging (0) or held in front of the ribs, for hands on the neck and face (-1)
   function clone(p) {
     var o = {};
     for (var k in p) o[k] = Array.isArray(p[k]) ? p[k].slice() : p[k];
@@ -89,7 +89,7 @@
   /* The figure's other side: swap left and right, flip x and every turn. */
   TC.mirrorPose = function (p) {
     var o = clone(p);
-    o.px = -p.px; o.hy = -p.hy; o.wy = -p.wy; o.side = -p.side; o.hdy = -p.hdy;
+    o.px = -p.px; o.hy = -p.hy; o.wy = -p.wy; o.side = -p.side; o.hdy = -p.hdy; o.le = p.re; o.re = p.le;
     o.lh = [-p.rh[0], p.rh[1], p.rh[2]]; o.rh = [-p.lh[0], p.lh[1], p.lh[2]];
     o.lf = [-p.rf[0], p.rf[1], p.rf[2], -p.rf[3], p.rf[4]]; o.rf = [-p.lf[0], p.lf[1], p.lf[2], -p.lf[3], p.lf[4]];
     return o;
@@ -101,10 +101,21 @@
     var keys = [], pose = merge(BASE, start || {});
     raw.forEach(function (k) {
       pose = merge(pose, k[1] || {});
+      if (k[1] && (k[1].px != null || k[1].pz != null)) pose = bow(pose);
       keys.push({ d: k[0], p: pose, b: k[2] || '', s: k[3] == null ? -1 : k[3] });
     });
     return settle(keys);
   };
+  /* Bow stance (one flat foot well in front, more than half the weight on it): three quarters of the weight over a bent front
+     knee, the back leg long, whatever the numbers in the key say. */
+  function bow(p) {
+    var a = p.lf, b = p.rf;
+    if (a[2] || b[2] || a[4] || b[4] || Math.abs(a[1] - b[1]) < 20) return p;
+    var f = a[1] > b[1] ? a : b, r = f === a ? b : a, dx = f[0] - r[0], dz = f[1] - r[1];
+    var u = ((p.px - r[0]) * dx + (p.pz - r[1]) * dz) / (dx * dx + dz * dz);
+    if (u < .5) return p;
+    var o = clone(p); o.px = r[0] + dx * .74; o.pz = r[1] + dz * .74; o.sink = Math.min(p.sink, 10); return o;
+  }
   /* Never move both feet at once (that reads as a hop): insert weight shifts and single steps between such keys. */
   function settle(keys) {
     var out = [], tail = [];
@@ -115,10 +126,10 @@
       if (!(moved(prev.lf, k.p.lf) && moved(prev.rf, k.p.rf))) { out.push(k); return; }
       // shift onto the right foot, step the left; shift onto the new left foot, step the right; settle
       var t = Math.max(.9, k.d / 4), a = clone(prev);
-      a.px = prev.rf[0] * .8 + prev.lf[0] * .2; a.pz = prev.rf[1] * .8 + prev.lf[1] * .2; a.sink = Math.max(6, prev.sink);
+      a.px = prev.rf[0] * .94 + prev.lf[0] * .06; a.pz = prev.rf[1] * .94 + prev.lf[1] * .06; a.sink = Math.max(6, prev.sink);
       a.lh = k.p.lh.slice(); a.rh = k.p.rh.slice(); a.hy = 0; a.wy = 0; a.lean = 0; a.hdy = 0;
       var b2 = clone(a); b2.lf = k.p.lf.slice();
-      var c = clone(b2); c.px = b2.lf[0] * .8 + b2.rf[0] * .2; c.pz = b2.lf[1] * .8 + b2.rf[1] * .2;
+      var c = clone(b2); c.px = b2.lf[0] * .94 + b2.rf[0] * .06; c.pz = b2.lf[1] * .94 + b2.rf[1] * .06;
       var e = clone(c); e.rf = k.p.rf.slice();
       var extra = [a, b2, c, e].map(function (p) { return { d: t, p: p, b: k.b, s: k.s }; });
       var last = { d: t, p: k.p, b: k.b, s: k.s };
@@ -163,6 +174,12 @@
       var step = Math.abs(c[k][0] - b[k][0]) + Math.abs(c[k][1] - b[k][1]);
       if (step > 3 && b[k][2] < 3 && c[k][2] < 3) f[2] += Math.min(9, 3 + step * .12) * Math.sin(Math.PI * u);
       o[k] = f;
+      // while one foot travels, the weight waits over the other
+      var on = k === 'lf' ? 'rf' : 'lf';
+      if (step > 3 && Math.abs(c[on][0] - b[on][0]) + Math.abs(c[on][1] - b[on][1]) <= 3 && b[on][2] < 3 && c[on][2] < 3) {
+        var w = Math.pow(Math.sin(Math.PI * u), 2) * .7;
+        o.px += (b[on][0] * .85 - o.px) * w; o.pz += (b[on][1] + 2 - o.pz) * w;
+      }
     });
     return { pose: o, key: keys[seg], idx: seg, u: u };
   };
@@ -183,10 +200,35 @@
     });
     return q;
   }
+  function hipAt(p, pel, s) { return add(pel, rotY([(s === 'l' ? 1 : -1) * B.hipW, 0, 0], p.hy * D)); }
+  function legIK(p, pel, s) {
+    var foot = p[s + 'f'], side = s === 'l' ? 1 : -1;
+    return ik(hipAt(p, pel, s), v(foot[0], B.ankle + foot[2], foot[1]), B.thigh, B.shin, rotY([side * .25, .1, 1], (foot[3] * .5 + p.hy * .5) * D));
+  }
+  /* Bending the knees means sitting back: the hips move behind the feet until no knee stands past its toes (at most 22, a little more in a crouch).
+     A leg that would then be too short for its foot takes the hips down with it, so feet stay on the ground. */
+  function sitBack(p, pel) {
+    var back = [0, 0, 0], n, q = pel, most = 22 + Math.max(0, p.sink - 18) * .5;
+    for (n = 0; n < 5; n++) {
+      ['l', 'r'].forEach(function (s) {
+        var f = p[s + 'f'], down = Math.max(0, Math.min(1, (6 - f[2]) / 5)), fwd = rotY([0, 0, 1], f[3] * D);
+        var past = dot(sub(legIK(p, q, s).mid, [f[0], 0, f[1]]), fwd) - 14;
+        if (down && past > 0) back = add(back, mul(fwd, -past * down));
+      });
+      var l = len(back); if (l > most) back = mul(back, most / l);
+      q = add(pel, back);
+    }
+    ['l', 'r'].forEach(function (s) {
+      var f = p[s + 'f'], h = hipAt(p, q, s), w = Math.hypot(h[0] - f[0], h[2] - f[1]), down = Math.max(0, Math.min(1, (6 - f[2]) / 5));
+      back[1] = Math.min(back[1], (B.ankle + f[2] + Math.sqrt(Math.max(400, 88.6 * 88.6 - w * w)) - pel[1]) * down);
+    });
+    return back;
+  }
   function skeleton(p) {
-    var pel = v(p.px, B.hip - p.sink, p.pz), hy = p.hy * D, ty = (p.hy + p.wy) * D;
+    var pel = v(p.px, B.hip - p.sink, p.pz), hy = p.hy * D, ty = (p.hy + p.wy) * D, back = sitBack(p, pel), bow = Math.min(8, Math.hypot(back[0], back[2]) * .4);
+    pel = add(pel, back);
     function torso(q) { return rotY(rotX(rotZ(q, -p.side * D), p.lean * D), ty); }
-    var chest = add(pel, torso([0, B.spine, 0]));
+    var chest = add(pel, rotY(rotX(rotZ([0, B.spine, 0], -p.side * D), (p.lean + bow) * D), ty));  // ... and the chest leans a touch to stay over the feet
     var J = { pel: pel, chest: chest };
     J.neck = add(chest, torso([0, 2, 0]));
     var headOff = rotY(rotX([0, B.neck + B.headR, 1.5], p.hdp * D), p.hdy * D);
@@ -197,10 +239,9 @@
     J.eyeR = add(J.head, torso(rotY(rotX([-3.6, 1, B.headR * .93], p.hdp * D), p.hdy * D)));
     ['l', 'r'].forEach(function (s) {
       var side = s === 'l' ? 1 : -1, foot = p[s + 'f'];
-      var hip = add(pel, rotY([side * B.hipW, 0, 0], hy));
+      var hip = hipAt(p, pel, s);
       var fy = foot[3] * D, fwd = rotY([0, 0, 1], fy);
-      var ank = v(foot[0], B.ankle + foot[2], foot[1]);
-      var leg = ik(hip, ank, B.thigh, B.shin, rotY([side * .25, .1, 1], (foot[3] * .5 + p.hy * .5) * D));
+      var leg = legIK(p, pel, s);
       J[s + 'hp'] = hip; J[s + 'kn'] = leg.mid; J[s + 'an'] = leg.end;
       var toeUp = foot[4] || 0, a = leg.end;
       J[s + 'to'] = foot[2] > 12 ? add(a, add(mul(fwd, 10), [0, 6, 0]))
@@ -208,11 +249,13 @@
       J[s + 'he'] = foot[2] > 12 ? add(a, mul(fwd, -3)) : [a[0] - fwd[0] * 3, Math.max(1, a[1] - B.ankle), a[2] - fwd[2] * 3];
     });
     ['l', 'r'].forEach(function (s) {
-      var side = s === 'l' ? 1 : -1, sh = add(chest, torso([side * B.shW, p.sh, 0]));
+      var side = s === 'l' ? 1 : -1, lift = p[s + 'e'] || 0, sh = add(chest, torso([side * B.shW, p.sh, 0]));
       var hand = clearChest(p[s + 'h']), across = Math.max(0, Math.min(1, (4 - side * hand[0]) / 12)) * Math.max(0, Math.min(1, (26 - hand[2]) / 10));
       var tgt = clearLegs(add(chest, torso(hand)), J, torso([side * .35, .2, 1]));
       // the elbow hangs down and back; when the hand crosses close to the chest it comes out in front instead of through the ribs
-      var arm = ik(sh, tgt, B.upper, B.fore, torso([side * (.45 + .5 * across), -1 + .35 * across, -.5 + 1.3 * across]));
+      var out = Math.max(0, lift), fr = Math.max(0, -lift), pole = [side * (.45 + .5 * across + out), (-1 + .35 * across) * (1 - out), -.5 + 1.3 * across];
+      pole = [pole[0] + (side * .15 - pole[0]) * fr, pole[1] + (-.5 - pole[1]) * fr, pole[2] + (1 - pole[2]) * fr];
+      var arm = ik(sh, tgt, B.upper, B.fore, torso(pole), 17 - 3.5 * fr);  // 17: an elbow folds to about 145 degrees, never flat
       J[s + 'sh'] = sh; J[s + 'el'] = arm.mid; J[s + 'wr'] = arm.end;
       J[s + 'hd'] = add(arm.end, mul(norm(sub(arm.end, arm.mid)), 5.5));
     });

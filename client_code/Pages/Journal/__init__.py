@@ -13,7 +13,7 @@ def month_label(y, m):
 
 
 class Journal(JournalTemplate):
-    """#journal, members only: stats, a month calendar (days practised, browse months), every session with how it
+    """#journal, members only: this week's rhythm and the totals as sentences, a month calendar (days practised, browse months), every session with how it
     felt before and after and a note; edit the note and feeling (Dialogs/EditSession) or delete."""
 
     def __init__(self, args=(), **properties):
@@ -26,9 +26,15 @@ class Journal(JournalTemplate):
         self.data = anvil.server.call("list_sessions", tc.today())
         st = self.data["stats"]
         lift = st.get("lift")
-        self.s_streak.text, self.s_best.text = str(st["streak"]), str(st["best"])
-        self.s_sessions.text, self.s_minutes.text, self.s_days.text = str(st["sessions"]), str(st["minutes"]), str(len(st["days"]))
-        self.s_lift.text = "–" if lift is None else ("+" if lift > 0 else "") + str(lift)
+        self.rhythm.text = tc.rhythm_line(st["days"])
+        self.summary.visible = bool(st["sessions"])
+        self.summary.text = "%s on %s so far, %s in all." % (state.plural(st["sessions"], "session"),
+            state.plural(len(st["days"]), "morning"), state.plural(st["minutes"], "minute"))
+        self.lift_line.visible = lift is not None
+        if lift is not None:
+            self.lift_line.text = ("You feel %s steps lighter after practice, on average, on the five-step scale." % lift if lift > 0
+                                   else "You feel about the same before and after practice, on average." if lift > -0.3
+                                   else "You feel %s steps heavier after practice, on average. A shorter or seated session may suit you better." % abs(lift))
         groups = []
         for s in self.data["sessions"]:
             k = s["day"][:7]
@@ -80,7 +86,7 @@ class Journal(JournalTemplate):
             self.load()
 
     def delete(self, s):
-        if confirm("It leaves your journal, your streak and your progress on the path.", title="Delete this session?",
+        if confirm("It leaves your journal, your week and your progress on the path.", title="Delete this session?",
                    buttons=[("Cancel", False), ("Delete", True)], role="app-dialog"):
             if state.call("delete_session", s["id"]):
                 self.load()

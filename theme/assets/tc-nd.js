@@ -36,6 +36,8 @@
   /* Hands that are not simply relaxed: finger curl [left, right] by move (0 open, 1 fist). */
   var CURL = { 'ears-fists': [.95, .95], 'parry-punch': [.18, .95], 'single-whip': [.15, .6], 'snake-rooster': [.15, .55], archer: [.2, .55], fists: [.95, .95] };
 
+  var PALMUP = { fists: 1, 'parry-punch': 1 };
+
   /* ------------------------------------------------ a soft tube whose rings are moved every frame */
   function Loft(T, rings, sides, mat, shape, flip) {
     this.r = rings; this.s = sides; this.shape = shape || 2;
@@ -86,7 +88,7 @@
 
   var SLEEVE = [[-.12, .2], [-.1, 3.4], [-.04, 5.9], [.06, 7], [.22, 7], [.42, 6.5], [.62, 6.1], [.8, 5.8], [1, 5.6], [1.2, 5.5], [1.42, 5.5], [1.62, 5.7], [1.8, 6], [1.9, 6.1], [1.905, 5.2], [1.86, 4.6]];
   var CUFF = [[1.76, 6.05], [1.77, 6.5], [1.84, 6.6], [1.925, 6.6], [1.93, 5.4], [1.88, 4.8]];
-  var TROUSER = [[-.1, 5], [0, 6.6], [.14, 7.5], [.34, 8.5], [.55, 8.6], [.78, 8.1], [1, 7.9], [1.2, 7.8], [1.42, 7.9], [1.62, 7.7], [1.8, 7.2], [1.9, 6.2], [1.95, 4.8], [1.97, 4.3]];
+  var TROUSER = [[-.05, 2.6], [.02, 5.4], [.14, 7.5], [.34, 8.5], [.55, 8.6], [.78, 8.1], [1, 7.9], [1.2, 7.8], [1.42, 7.9], [1.62, 7.7], [1.8, 7.2], [1.9, 6.2], [1.95, 4.8], [1.97, 4.3]];
   /* the jacket, from the hem to the collar: [height above the pelvis, half width, half depth] */
   var JACKET = [[-17, 18.6, 11], [-17.4, 21, 13.2], [-11, 20.6, 12.8], [-4, 18.4, 11.4], [3, 14.4, 9.9], [9, 13, 9.3], [15, 12.8, 9.3], [23, 13.4, 9.8], [32, 14.8, 10.2], [40, 15.9, 9.8], [45, 16, 9], [48.5, 14, 8], [51, 10.4, 7], [53, 7, 6], [54.5, 5.6, 5.4]];
 
@@ -269,14 +271,16 @@
       var M4 = new T.Matrix4(), Q = new T.Quaternion(), V = new T.Vector3(), V2 = new T.Vector3(), E = new T.Euler(), M5 = new T.Matrix4();
       function basis(o, x, yy, z) { M4.makeBasis(V.set(x[0], x[1], x[2]), V2.set(yy[0], yy[1], yy[2]), new T.Vector3(z[0], z[1], z[2])); (o.isQuaternion ? o : o.quaternion).setFromRotationMatrix(M4); }
       function pose(J, dt, t) {
-        var up = norm(sub(J.chest, J.pel)), latH = norm(sub(J.lhp, J.rhp)), latC = norm([J.lsh[0] - J.rsh[0], J.lsh[1] - J.rsh[1], J.lsh[2] - J.rsh[2]]);
+        var up = norm(sub(J.chest, J.pel)), up0 = up, latH = norm(sub(J.lhp, J.rhp)), latC = norm([J.lsh[0] - J.rsh[0], J.lsh[1] - J.rsh[1], J.lsh[2] - J.rsh[2]]);
         var fwdC = norm(cross(latC, up));
         // the thighs push the front of the jacket forward and shorten it (deep stances, sitting)
         var fw = norm(cross(latH, up)), thigh = Math.max(dot(norm(sub(J.lkn, J.lhp)), fw), dot(norm(sub(J.rkn, J.rhp)), fw), 0), f = ss(.25, 1, thigh), g = ss(.02, .55, thigh), br = Math.sin(t * 1.35) * .22;
-        function at(hh) { var u = ss(4, 42, hh), lat = norm(lerp(latH, latC, u)), fd = norm(cross(lat, up)); return [add(J.pel, up, hh), norm(cross(up, fd)), fd]; }
+        // a deep bow folds at the hips: the skirt of the jacket keeps hanging along the thighs
+        var fold = ss(.25, .7, 1 - up[1]), hang = norm(lerp(up, norm(sub(J.pel, lerp(J.lkn, J.rkn, .5))), fold));
+        function at(hh) { var u = ss(4, 42, hh), low = ss(4, -4, hh), up = low ? norm(lerp(up0, hang, low)) : up0, lat = norm(lerp(latH, latC, u)), fd = norm(cross(lat, up)); return [add(J.pel, up, hh), norm(cross(up, fd)), fd]; }
         JACKET.forEach(function (r, n) {
           var hh = r[0] < 0 ? r[0] * (1 - .72 * f) : r[0], a = at(hh), low = ss(4, -12, r[0]);
-          jacket.ring(n, a[0], a[1], a[2], r[1] + (r[0] > 20 && r[0] < 46 ? br : 0), r[2] + low * (1.9 + g * 3 + f * 2.6) + (r[0] > 20 && r[0] < 46 ? br * 1.4 : 0), r[2]);
+          jacket.ring(n, a[0], a[1], a[2], r[1] + low * 1.1 + (r[0] > 20 && r[0] < 46 ? br : 0), r[2] + low * (2.5 + g * 3 + f * 2.6) + (r[0] > 20 && r[0] < 46 ? br * 1.4 : 0), r[2] + low * .8 + fold * (3 * ss(8, 2, r[0]) - 1.5 * ss(-6, -17, r[0])));
         });
         jacket.done();
         [[6.9, 12.6, 9.2], [7, 14, 10.2], [9.2, 13.7, 10], [11.4, 13.5, 9.9], [11.5, 12.5, 9.2]].forEach(function (r, n) { var a = at(r[0]); sash.ring(n, a[0], a[1], a[2], r[1], r[2]); }); sash.done();
@@ -286,7 +290,7 @@
           var u = (hh - JACKET[k][0]) / (JACKET[k + 1][0] - JACKET[k][0]), q = add(a[0], a[2], mix(JACKET[k][2], JACKET[k + 1][2], u) + .35 + (hh > 20 && hh < 46 ? br * 1.4 : 0));
           b.position.set(q[0], q[1], q[2]); basis(b, a[1], up, a[2]);
         });
-        pelvis.position.set(J.pel[0], J.pel[1] - 2, J.pel[2]); basis(pelvis, latH, up, norm(cross(latH, up))); pelvis.scale.set(14, 9.5, 9.4);
+        pelvis.position.set(J.pel[0], J.pel[1] - 2, J.pel[2]); basis(pelvis, latH, up, norm(cross(latH, up))); pelvis.scale.set(14 - fold * 3, 9.5 - fold * 3, 9.4 - fold * 3);
         // head: its own axes from the eyes and the crown
         var hx = norm(sub(J.eyeL, J.eyeR)), hz0 = norm(sub(lerp(J.eyeL, J.eyeR, .5), J.head)), hy = norm(cross(hz0, hx)), hz = norm(cross(hx, hy));
         head.position.set(J.head[0], J.head[1], J.head[2]); basis(head, hx, hy, hz); head.rotateX(.1);
@@ -303,6 +307,7 @@
           var H = hands[s], med = [-side * latC[0], -side * latC[1], -side * latC[2]], dy = dot(d, up), dm = dot(d, med), rel = sub(c, J.chest), z = dot(rel, fwdC), yy = dot(rel, up);
           var close = (1 - ss(12, 24, z)) * (1 - ss(28, 40, yy)) * ss(-52, -44, yy) * 1.6 + Math.max(0, dm) * 1.1, w = [0, 0, 0];
           w = add(w, up, -(1 - Math.abs(dy))); w = add(w, med, Math.max(0, -dy) * 1.1); w = add(w, fwdC, Math.max(0, dy) * ss(16, 26, z + (yy > 34 ? 30 : 0)) * 1.2); w = add(w, fwdC, -close);
+          if (PALMUP[fig.moveId]) w = add(w, up, 4 * ss(26, 16, z) * ss(-14, -24, yy));  // a fist waiting at the waist looks up; it turns over on the way out
           w = add(w, d, -dot(w, d)); if (len(w) < .05) w = add(med, d, -dot(med, d));
           var yv = norm(w).map(function (q) { return -q; }), xv = norm(cross(yv, d));
           basis(Q, xv, yv, d);
@@ -312,7 +317,7 @@
           H.g.quaternion.copy(H.q); H.g.position.set(c[0], c[1], c[2]);
           var want = cu[(s === 'l') !== !!mir ? 0 : 1]; H.curl += (want - H.curl) * (dt ? 1 - Math.exp(-dt * 3) : 1);
           H.f.forEach(function (q) { var k = H.curl + q[2] * .03; q[0].rotation.x = k * 1.45; q[1].rotation.x = k * 1.75 + .06; });
-          H.th.rotation.x = .35 + H.curl * .5;
+          H.th.rotation.x = .35 + H.curl * .5; H.th.rotation.y = side * mix(-.75, .62, ss(.55, .95, H.curl));  // in a fist the thumb lies across the fingers
           // shoes
           var he = J[s + 'he'], to = J[s + 'to'], zf = norm(sub(to, he)), xf = norm(cross([0, 1, 0], zf)), yf = cross(zf, xf), sh = shoes[s], o = add(add(he, yf, -1), zf, 2.5);
           sh.position.set(o[0], Math.max(0, o[1]), o[2]); basis(sh, xf, yf, zf);
