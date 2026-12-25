@@ -1238,3 +1238,8 @@ anvil-dropzone { display: contents; }
 .ss-cap { left: auto; right: 14px; bottom: 14px; max-width: 42%; text-align: left; background: color-mix(in srgb, var(--c-surface) 84%, transparent); border-radius: var(--radius-sm); padding: 8px 12px; color: var(--c-ink); }
 .ss-cap:empty { display: none; }
 .lp-hero .ui-seg { background: color-mix(in srgb, var(--c-surface-2) 92%, transparent); }
+/* phones: the caption and the view buttons stand under the teacher, never over the head or the feet */
+@media (max-width: 800px) {
+  .rc-stage { margin-bottom: 52px; } .rc-cap { left: 12px; top: auto; bottom: -50px; }
+  .lp-scene.tc-open { margin-bottom: 96px; } .lp-tools { bottom: -92px; }
+}
