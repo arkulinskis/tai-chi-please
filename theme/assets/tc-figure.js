@@ -168,6 +168,21 @@
   };
 
   /* ---------------------------------------------------------------- skeleton from a pose */
+  /* ... or into the body: hands between the collarbones and the hips rest on the jacket. */
+  function clearChest(q) {
+    if (q[1] > -2 || q[1] < -56 || Math.abs(q[0]) > 14.5) return q;
+    var edge = 12.5 * Math.sqrt(1 - q[0] * q[0] / 225), k = Math.min(1, (-2 - q[1]) / 5), z = q[2] < -3 ? Math.min(q[2], -edge) : Math.max(q[2], edge);
+    return [q[0], q[1], q[2] + (z - q[2]) * k];
+  }
+  /* A hand never sinks into a leg: push it out of the thighs and shins (radius 11.5), forward when it is right inside. */
+  function clearLegs(q, J, out) {
+    [['lhp', 'lkn'], ['rhp', 'rkn'], ['lkn', 'lan'], ['rkn', 'ran']].forEach(function (b) {
+      var a = J[b[0]], d = sub(J[b[1]], a), u = Math.max(0, Math.min(1, dot(sub(q, a), d) / (dot(d, d) || 1)));
+      var c = add(a, mul(d, u)), w = sub(q, c), l = len(w), R = 11.5;
+      if (l < R) q = add(q, mul(norm(add(w, mul(out, 5))), R - l));
+    });
+    return q;
+  }
   function skeleton(p) {
     var pel = v(p.px, B.hip - p.sink, p.pz), hy = p.hy * D, ty = (p.hy + p.wy) * D;
     function torso(q) { return rotY(rotX(rotZ(q, -p.side * D), p.lean * D), ty); }
@@ -181,12 +196,7 @@
     J.eyeL = add(J.head, torso(rotY(rotX([3.6, 1, B.headR * .93], p.hdp * D), p.hdy * D)));
     J.eyeR = add(J.head, torso(rotY(rotX([-3.6, 1, B.headR * .93], p.hdp * D), p.hdy * D)));
     ['l', 'r'].forEach(function (s) {
-      var side = s === 'l' ? 1 : -1, hand = p[s + 'h'], foot = p[s + 'f'];
-      var sh = add(chest, torso([side * B.shW, p.sh, 0]));
-      var tgt = add(chest, torso(hand));
-      var arm = ik(sh, tgt, B.upper, B.fore, torso([side * .45, -1, -.5]));
-      J[s + 'sh'] = sh; J[s + 'el'] = arm.mid; J[s + 'wr'] = arm.end;
-      J[s + 'hd'] = add(arm.end, mul(norm(sub(arm.end, arm.mid)), 5.5));
+      var side = s === 'l' ? 1 : -1, foot = p[s + 'f'];
       var hip = add(pel, rotY([side * B.hipW, 0, 0], hy));
       var fy = foot[3] * D, fwd = rotY([0, 0, 1], fy);
       var ank = v(foot[0], B.ankle + foot[2], foot[1]);
@@ -196,6 +206,15 @@
       J[s + 'to'] = foot[2] > 12 ? add(a, add(mul(fwd, 10), [0, 6, 0]))
         : [a[0] + fwd[0] * 14, 1 + toeUp * 7 + Math.max(0, foot[2] - 6) * .6, a[2] + fwd[2] * 14];
       J[s + 'he'] = foot[2] > 12 ? add(a, mul(fwd, -3)) : [a[0] - fwd[0] * 3, Math.max(1, a[1] - B.ankle), a[2] - fwd[2] * 3];
+    });
+    ['l', 'r'].forEach(function (s) {
+      var side = s === 'l' ? 1 : -1, sh = add(chest, torso([side * B.shW, p.sh, 0]));
+      var hand = clearChest(p[s + 'h']), across = Math.max(0, Math.min(1, (4 - side * hand[0]) / 12)) * Math.max(0, Math.min(1, (26 - hand[2]) / 10));
+      var tgt = clearLegs(add(chest, torso(hand)), J, torso([side * .35, .2, 1]));
+      // the elbow hangs down and back; when the hand crosses close to the chest it comes out in front instead of through the ribs
+      var arm = ik(sh, tgt, B.upper, B.fore, torso([side * (.45 + .5 * across), -1 + .35 * across, -.5 + 1.3 * across]));
+      J[s + 'sh'] = sh; J[s + 'el'] = arm.mid; J[s + 'wr'] = arm.end;
+      J[s + 'hd'] = add(arm.end, mul(norm(sub(arm.end, arm.mid)), 5.5));
     });
     return J;
   }
@@ -221,6 +240,25 @@
     return o;
   };
 
+  /* Sitting on a chair (seated practice): the hips rest on the seat, the feet stay flat in front, the turn comes from the
+     waist, and hands that would hang beside the hips rest on the thighs. The arms do the move's own shapes. */
+  TC.SEAT = 46;
+  TC.SEATED = { px: 0, pz: 0, sink: B.hip - TC.SEAT - 8, hy: 0, wy: 0, lean: 0, side: 0, hdy: 0, hdp: 0, sh: 0,
+    lh: [14, -36, 22], rh: [-14, -36, 22], lf: [13, 44, 0, 4, 0], rf: [-13, 44, 0, -4, 0] };
+  TC.seatPose = function (p) {
+    var o = clone(p);
+    function c(x, a, b) { return Math.max(a, Math.min(b, x)); }
+    o.px = 0; o.pz = 0; o.sink = TC.SEATED.sink; o.wy = c(p.hy + p.wy, -40, 40); o.hy = 0;
+    o.lean = c(p.lean * .5, -4, 12); o.side = c(p.side, -8, 8); o.hdy = c(p.hdy, -60, 60);
+    o.lf = TC.SEATED.lf.slice(); o.rf = TC.SEATED.rf.slice();
+    ['lh', 'rh'].forEach(function (k) {
+      var q = o[k], low = Math.max(0, -34 - q[1]), w = Math.min(1, low / 8), s = k === 'lh' ? 1 : -1;
+      if (low) { q[1] = Math.max(q[1], -36); q[2] += (Math.max(q[2], 16) + low * .4 - q[2]) * w; q[0] += (s * c(q[0] * s, 6, 17) - q[0]) * w; }
+      q[2] = Math.max(q[2], 0);
+    });
+    return o;
+  };
+
   /* ---------------------------------------------------------------- the figure */
   TC.Figure = function (svg, opts) {
     opts = opts || {};
@@ -229,7 +267,9 @@
     var W = 400, H = 300, scale = 1, cx = 0, cz = 0, keys = null, t = 0, speed = 1, playing = false, last = 0, raf = 0;
     var trails = { l: [], r: [] }, showTrails = opts.trails !== false, mirror = !!opts.mirror, onKey = opts.onKey, lastSeg = -1;
     var gentle = !!opts.gentle;
-    function shown(p) { return gentle ? TC.gentlePose(p) : p; }
+    var seated = !!opts.seated, lite = false;
+    function onChair() { return seated || !!(keys && keys.chair); }
+    function shown(p) { return seated && !(keys && keys.chair) ? TC.seatPose(p) : gentle && !onChair() ? TC.gentlePose(p) : p; }
     var still = opts.pose ? merge(BASE, opts.pose) : merge(BASE, {});
     svg.setAttribute('class', 'tc-fig');
     svg.setAttribute('role', 'img');
@@ -256,6 +296,11 @@
       var J = skeleton(pose), P = {};
       // the camera follows the figure a little, so travelling moves stay in frame
       cx += (pose.px * .8 - cx) * .06; cz += (pose.pz * .8 - cz) * .06;
+      self.J = J;
+      if (showTrails) ['l', 'r'].forEach(function (s) { trails[s].push(J[s + 'hd']); if (trails[s].length > 46) trails[s].shift(); });
+      self.trailPts = trails;
+      if (self.onDraw) self.onDraw();
+      if (lite) return;  // the 3D teacher (tc-nd.js) draws this pose
       for (var k in J) P[k] = proj(J[k]);
       self.P = P;  // screen positions of the joints (for overlays such as the lymph map)
       var out = [];
@@ -270,8 +315,6 @@
       if (showTrails) {
         ['l', 'r'].forEach(function (s) {
           var tr = trails[s];
-          tr.push(J[s + 'hd']);
-          if (tr.length > 46) tr.shift();
           if (tr.length > 3) {
             var pts = tr.map(function (p) { var q = proj(p); return f1(q[0]) + ',' + f1(q[1]); });
             var half = Math.floor(pts.length / 2);
@@ -288,6 +331,15 @@
         parts.push([z == null ? (A[2] + Bp[2]) / 2 : z, '<path class="ln" stroke-width="' + f1(w * s + 2.6) + '" d="' + d + '"/><path class="ln ' + cls + '" stroke-width="' + f1(w * s) + '" d="' + d + '"/>']);
       }
       var depthPel = P.pel[2];
+      if (onChair()) {
+        var CH = function (pts, z, w) {
+          var q = pts.map(proj);
+          parts.push([z == null ? q.reduce(function (t, a) { return t + a[2]; }, 0) / q.length : z, '<polyline fill="none" style="stroke:#8a5a34" stroke-linecap="round" stroke-linejoin="round" stroke-width="' + f1(w * s) + '" points="' + q.map(function (a) { return f1(a[0]) + ',' + f1(a[1]); }).join(' ') + '"/>']);
+        };
+        [[-17, 15], [17, 15], [-17, -14], [17, -14]].forEach(function (c) { CH([[c[0], 0, c[1]], [c[0], TC.SEAT, c[1]]], null, 3); });
+        CH([[-17, TC.SEAT - 1, -14], [17, TC.SEAT - 1, -14], [17, TC.SEAT - 1, 15], [-17, TC.SEAT - 1, 15], [-17, TC.SEAT - 1, -14]], P.pel[2] - 3, 4);
+        CH([[-16, TC.SEAT, -16], [-16, TC.SEAT + 42, -22], [16, TC.SEAT + 42, -22], [16, TC.SEAT, -16]], null, 3);
+      }
       ['l', 'r'].forEach(function (sd) {
         var far = (P[sd + 'kn'][2] + P[sd + 'an'][2]) / 2 < depthPel - 1;
         seg(sd + 'hp', sd + 'kn', 13, far ? 'pants2' : 'pants');
@@ -368,7 +420,14 @@
     measure();
 
     this.state = null;
-    this.setKeys = function (k, keepTime) { keys = k; if (!keepTime) t = 0; lastSeg = -1; trails = { l: [], r: [] }; kick(); return self; };
+    this.cam = cam;            // {yaw, pitch}: what the view buttons and dragging set
+    this.trailPts = trails;
+    this.dragging = function () { return dragging; };
+    this.chair = onChair;
+    this.seated = function (v) { if (v != null) { seated = !!v; trails = { l: [], r: [] }; kick(); } return seated; };
+    this.lite = function (v) { if (v != null && !!v !== lite) { lite = !!v; if (lite) svg.innerHTML = ''; kick(); } return lite; };
+    this.poseNow = function () { self.shownPose = shown(keys ? TC.sample(keys, t).pose : still); self.J = skeleton(self.shownPose); return self.J; };
+    this.setKeys = function (k, keepTime) { keys = k; self.moveId = k && k.moveId || ''; if (!keepTime) t = 0; lastSeg = -1; trails = { l: [], r: [] }; kick(); return self; };
     this.setPose = function (p) { keys = null; still = merge(BASE, p || {}); kick(); return self; };
     this.play = function () { playing = true; kick(); return self; };
     this.pause = function () { playing = false; return self; };

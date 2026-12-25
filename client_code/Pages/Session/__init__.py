@@ -137,8 +137,9 @@ class Session(SessionTemplate):
             self.player.stop()
             self.player = None
             self._start_player()
-            if self.feel_before.value is not None:
-                self.player.feelBefore(self.feel_before.value)
+            p = self.player
+            if p is not None and self.feel_before.value is not None:
+                p.feelBefore(self.feel_before.value)
         state.toast("Gentle today: on. Keep a chair close." if v else "Gentle today: off", "ok")
 
     @handle("feel_before", "change")

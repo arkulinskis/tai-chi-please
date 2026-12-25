@@ -321,6 +321,7 @@
     var m = TC.MOVE[id]; if (!m) return null;
     var k = TC.build(m.keys, m.start);
     if (m.both) k = k.concat(TC.mirrorKeys(k).map(function (q) { q.mir = true; return q; }));
+    k.moveId = id; k.chair = m.cat === 'seated';
     return (cache[id] = k);
   };
   TC.moveLength = function (id) { return TC.loopLength(TC.moveKeys(id)); };

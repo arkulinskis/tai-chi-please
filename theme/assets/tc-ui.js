@@ -21,14 +21,26 @@
     opts = opts || {};
     el.innerHTML = TC.stage({ seed: opts.seed || 7, sunX: opts.sunX || undefined }) + '<svg></svg>' + (opts.extra || '');
     var f = new TC.Figure(el.querySelector('svg:not(.tc-bg)'), {
-      trails: opts.trails !== false, mirror: !!opts.mirror, gentle: !!opts.gentle, onKey: opts.onKey || null, label: opts.label,
+      trails: opts.trails !== false, mirror: !!opts.mirror, gentle: !!opts.gentle, seated: !!opts.seated, onKey: opts.onKey || null, label: opts.label,
       yaw: opts.yaw == null ? undefined : opts.yaw, pitch: opts.pitch == null ? undefined : opts.pitch
     });
     if (opts.move && TC.moveKeys(opts.move)) {
       f.setKeys(TC.moveKeys(opts.move));
       if (opts.still) f.time(TC.heroTime(opts.move)); else f.play();
     }
+    if (!opts.still) TC.go3d(el, f, opts);
     return f;
+  };
+  /* The real 3D teacher (tc-nd.js) over the SVG one, as soon as the box is on the page. Stops with the figure. */
+  TC.go3d = function (el, f, opts) {
+    var nd = null, stop = f.stop, dead = false, tries = 0;
+    f.stop = function () { dead = true; if (nd) { nd.dispose(); nd = null; } stop(); };
+    (function look() {
+      if (dead || !TC.teach3d) return;
+      var host = el.closest('.tc-stage');
+      if (host && el.isConnected && host.clientWidth > 40) { nd = TC.teach3d(host, f, opts); return; }
+      if (++tries < 40) setTimeout(look, 100);
+    })();
   };
 
   /* ---------------------------------------------------------------- lymph body map (was learn.html) */

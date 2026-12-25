@@ -297,7 +297,7 @@ html.ui-modal-open { overflow: hidden; }
 
 
 /* ===== the bamboo stage + the teacher (tc-figure.js) ===== */
-.tc-stage { position: relative; overflow: hidden; border-radius: var(--radius); isolation: isolate;
+.tc-stage { position: relative; overflow: hidden; border-radius: var(--radius); isolation: isolate; min-height: 0;
   background: linear-gradient(180deg, #eef0dd 0%, #e5ead3 45%, #dfe6cc 100%); }
 .ui-dark .tc-stage { background: linear-gradient(180deg, #0b1712 0%, #0f1e17 55%, #12241a 100%); }
 .tc-bg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
@@ -325,6 +325,14 @@ html.ui-modal-open { overflow: hidden; }
 .tc-fig .mat { fill: var(--fig-mat); stroke: none; }
 .tc-fig .shadow { fill: var(--fig-shadow); }
 .tc-fig .trail { stroke: var(--fig-trail); fill: none; stroke-linecap: round; stroke-linejoin: round; }
+/* the 3D teacher (tc-nd.js): once it draws, the SVG only catches the drag and the painted forest steps back */
+.tc-stage .tc-bg, .tc-stage .tc-fig { transition: opacity var(--dur-hero) var(--ease-out); }
+.tc-stage.nd-on .tc-bg, .tc-stage.nd-on .tc-fig { opacity: 0; }
+.tc-stage.nd-on .tc-bg .stalk { animation: none; }
+/* an open stage: no box, the forest fades into the page */
+.tc-stage.tc-open { background: none; border-radius: 0; box-shadow: none; overflow: visible; }
+.tc-open > .nd-canvas, .tc-open .tc-bg { -webkit-mask-image: var(--fade); mask-image: var(--fade); -webkit-mask-composite: source-in; mask-composite: intersect; }
+.tc-open { --fade: linear-gradient(90deg, transparent, #000 14% 90%, transparent), linear-gradient(180deg, transparent, #000 10% 80%, transparent); }
 @media (prefers-reduced-motion: reduce) { .tc-bg .stalk { animation: none; } }
 .zh { font-family: var(--font-zh); font-weight: 500; letter-spacing: .04em; }
 

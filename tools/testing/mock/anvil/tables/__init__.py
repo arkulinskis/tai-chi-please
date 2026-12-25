@@ -39,6 +39,14 @@ class TableError(Exception):
     pass
 
 
+class RowDeleted(TableError):
+    pass
+
+
+class TransactionConflict(TableError):
+    pass
+
+
 class NoSuchColumnError(KeyError):
     pass
 

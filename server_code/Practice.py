@@ -142,14 +142,20 @@ def circle():
     rows = [r for r in app_tables.sessions.search(tables.order_by("created", ascending=False),
                                                               created=q.greater_than_or_equal_to(since)) if r["created"] and r["created"] >= since]
     people, names = [], []
+    minutes = 0
     for r in rows:
-        u = r["user"]
-        if u is None or u in people:
+        try:  # an admin may be removing the demo people (or someone their account) while this page is read
+            minutes += r["minutes"] or 0
+            u = r["user"]
+            if u is None or u in people:
+                continue
+            open_name = C.name_of(u).split(" ")[0] if prefs_of(u).get("circle") else ""
+        except tables.RowDeleted:
             continue
         people.append(u)
-        if prefs_of(u).get("circle") and len(names) < 8:
-            names.append(C.name_of(u).split(" ")[0])
-    return {"count": len(people), "names": names, "minutes": int(round(sum(r["minutes"] or 0 for r in rows)))}
+        if open_name and len(names) < 8:
+            names.append(open_name)
+    return {"count": len(people), "names": names, "minutes": int(round(minutes))}
 
 
 # ---------------------------------------------------------------------------------------------- callables

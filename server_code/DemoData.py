@@ -8,6 +8,7 @@ is flagged is_demo=True, so remove() deletes exactly what load() added.
 """
 import datetime as dt
 
+import anvil.tables as tables
 from anvil.tables import app_tables
 
 from . import common as C
@@ -31,6 +32,7 @@ MOVES = {
 TITLES = {"morning": "Morning flow", "lymph": "Lymph flow", "qigong": "Morning qigong", "form": "Form practice"}
 # Tables that hold demo rows (each has an is_demo column). Children before parents.
 DEMO_TABLES = ["sessions"]
+CLAIM, CLAIM_MINUTES = "demo_claim", 5
 
 
 def state():
@@ -38,9 +40,32 @@ def state():
 
 
 def ensure_loaded():
-    """Call from the app's main data callables: loads the demo once, unless an admin removed it."""
-    if state() == "never":
+    """Call from the app's main data callables: loads the demo once, unless an admin removed it.
+    Safe when several people open a brand-new app at the same moment: one of them wins the claim and loads, the
+    others carry on at once with what is there so far (before 2026-12-25 each of them loaded, and load() starts by
+    deleting demo rows, so they pulled the rows out from under each other: RowDeleted, and a dead landing page)."""
+    if state() == "never" and _claim():
         load()
+
+
+def _claim():
+    """True for exactly one caller. The check and the write share a transaction, so two callers can't both win; a
+    claim older than CLAIM_MINUTES belongs to a load that crashed and may be taken over."""
+    try:
+        return _claim_once()
+    except tables.TransactionConflict:
+        return False  # someone else is claiming at this very moment
+
+
+@tables.in_transaction
+def _claim_once():
+    if state() != "never":
+        return False
+    at = C.get_setting(CLAIM)
+    if at and dt.datetime.fromisoformat(at) > C.now() - dt.timedelta(minutes=CLAIM_MINUTES):
+        return False
+    C.set_setting(CLAIM, C.iso(C.now()))
+    return True
 
 
 def load():
