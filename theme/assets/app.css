@@ -1277,3 +1277,4 @@ anvil-dropzone { display: contents; }
 .ss-chips > span { gap: 0; }
 .ss-chips .ic { margin-right: 7px; }
 .ss-grove svg { overflow: visible; }
+.mv-hint { top: 58px; left: 18px; right: auto; }

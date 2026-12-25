@@ -344,12 +344,14 @@
       }
 
       /* -------------------------------------------- the camera: eases to fig.cam, follows the travelling moves a little */
-      var yaw = null, pitch = 11, fx = 0, fz = 0, high = 0, asp = 1, shift = 0;
+      var yaw = null, pitch = 11, fx = 0, fz = 0, high = 0, asp = 1, shift = 0, foot = 0;
       paint();
       return {
         resize: function (w, hh) {
           asp = w / hh; shift = asp > 1.25 ? (opts.shift || 0) : 0;
-          if (shift) ctx.camera.setViewOffset(w, hh, -shift * w, 0, w, hh); else ctx.camera.clearViewOffset();
+          // a control bar lies over the bottom: the teacher moves up and back so the feet stay in sight
+          var bar = host.querySelector('.mv-bar'); foot = bar && bar.offsetHeight ? Math.min(.3, (bar.offsetHeight + 10) / hh) : 0;
+          if (shift || foot) ctx.camera.setViewOffset(w, hh, -shift * w, foot * hh / 2, w, hh); else ctx.camera.clearViewOffset();
         },
         frame: function (t, dt) {
           if (!fig.J) fig.poseNow();
@@ -360,7 +362,7 @@
           pose(J, still ? 0 : dt, still ? 0 : t);
           fx += ((mir ? -1 : 1) * J.pel[0] * .008 - fx) * (still ? 1 : 1 - Math.exp(-dt * 2)); fz += (J.pel[2] * .008 - fz) * (still ? 1 : 1 - Math.exp(-dt * 2));
           var cy = Math.cos(yaw * D), sy = Math.sin(yaw * D), cp = Math.cos(pitch * D), sp = Math.sin(pitch * D), fit = asp * (1 - shift * .9);
-          var tan = Math.tan(13.5 * D), dist = Math.max(2.32 / (2 * tan), 1.72 / (2 * tan * Math.max(.4, fit))) * (opts.zoom || 1), cam = ctx.camera, ly = .97;
+          var tan = Math.tan(13.5 * D), dist = Math.max(2.32 / (2 * tan), 1.72 / (2 * tan * Math.max(.4, fit))) * (opts.zoom || 1) / (1 - foot * .85), cam = ctx.camera, ly = .97;
           var top = cl(Math.max(J.lhd[1], J.rhd[1]) * .01 + .12 - 1.98, 0, .4);  // hands overhead: step back and look a little higher
           high += (top - high) * (still ? 1 : 1 - Math.exp(-dt * 1.6)); dist *= 1 + high * .45; ly += high * .42;
           cam.position.set(fx + sy * cp * dist, ly + sp * dist, fz + cy * cp * dist); cam.lookAt(fx, ly, fz);
