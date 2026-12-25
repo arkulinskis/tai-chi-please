@@ -8,13 +8,9 @@ from ._anvil_designer import HomeTemplate
 from ... import router, state, tc
 
 
-def lift(n):
-    return "–" if n is None else ("+" if n > 0 else "") + str(n)
-
-
 class Home(HomeTemplate):
-    """#home ("Today"), members only: greeting + start (length from prefs), streak and stats, the grove (28 days),
-    this week, recent sessions, the next move on the path, the morning circle, the daily calendar reminder.
+    """#home ("Today"), members only: greeting + start (length from prefs), the week and its rhythm (3, 5 or 7
+    mornings, never a streak to lose), the grove (28 days), what is next (move, program, drill), recent sessions, the morning circle, the daily calendar reminder.
     Moves sessions done as a guest into the account on the first visit after signing up."""
 
     def __init__(self, args=(), **properties):
@@ -39,25 +35,20 @@ class Home(HomeTemplate):
         self._show_len()
         self.stage.trails = bool(p.get("trails"))
         self.stage.move = "holdtree" if today_done else (nx or "clouds")
-        self.s_streak.text = str(st["streak"])
-        self.s_streak_label.text = "day streak · best %s" % st["best"]
-        self.s_sessions.text, self.s_minutes.text, self.s_lift.text = str(st["sessions"]), str(st["minutes"]), lift(st.get("lift"))
         self.grove.days = st["days"]
-        self.grove_empty.visible = not st["sessions"]
+        self._days = st["days"]
+        self._show_rhythm()
+        if st["sessions"]:
+            up = st.get("lift")
+            self.sum_line.text = "%s and %d quiet minutes, one stalk for every morning.%s" % (
+                state.plural(st["sessions"], "session"), st["minutes"], " Your mood rises by %s on average." % up if up and up > 0 else "")
+        else:
+            self.sum_line.text = "Empty ground, for now. Your first morning plants the first shoot."
         self.week.items = self._week(st["days"])
         recent = d.get("recent") or []
         self.recent_card.visible = bool(recent)
         self.recent.items = recent[:3]
-        self.next_card.visible, self.complete_card.visible = bool(nx), not nx
-        if nx:
-            m = tc.move(nx)
-            self.next_thumb.move = nx
-            self.next_thumb.label = m["name"]
-            self.next_name.text = m["name"]
-            self.next_zh.text = m["zh"] + " · " + m["py"]
-            la = tc.learned_at()
-            self.next_progress.text = "%d of %d sessions · stage %s" % (min(prog.get(nx, 0), la), la, tc.stage_of(prog)["name"])
-            state.set_attr(self.watch_link, "href", router.href("move", nx))
+        self.path_rows.items = self._rows(nx, prog)
         c = d["circle"]
         names = c.get("names") or []
         others = max(0, c["count"] - len(names))
@@ -71,6 +62,48 @@ class Home(HomeTemplate):
         self.circle_note.text = "Your first name shows here when you practise." if p.get("circle") else "You practise anonymously."
         self.reminder_text.text = "Add a daily %s event to your phone's calendar. It reminds you; we never message you." % p["time"]
 
+    def _rows(self, nx, prog):
+        """What to do beyond the morning flow: the next move, the program under way (or the first one), the drill."""
+        rows = []
+        if nx:
+            m, la = tc.move(nx), tc.learned_at()
+            rows.append({"href": router.href("move", nx), "seal": m["zh"][:1], "name": m["name"], "line": "Your next move, stage " + tc.stage_of(prog)["name"],
+                         "count": "%d of %d sessions" % (min(prog.get(nx, 0), la), la)})
+        else:
+            rows.append({"href": "#session/full24", "seal": "林", "name": "The whole form", "line": "All 24 steps learned. Flow through them.", "count": "10 min"})
+        begun = [p for p in tc.programs() if tc.program_done(p["id"]) and tc.program_next(p["id"])]
+        p = begun[-1] if begun else tc.programs()[0]
+        n = tc.program_next(p["id"])
+        if n:
+            rows.append({"href": router.href("program", p["id"]), "seal": p["zh"][:1], "name": p["name"], "line": "Morning %d: %s" % (n, p["days"][n - 1]["t"]),
+                         "count": "%d of %d" % (n - 1, len(p["days"])), "share": (n - 1.0) / len(p["days"]) if n > 1 else None})
+        firm = len([1 for v in tc.drill().values() if v >= 2])
+        rows.append({"href": "#recall", "seal": "记", "name": "What comes next?", "line": "Remember the order of the form", "count": "%d of 23 joins" % firm})
+        return rows
+
+    def _show_rhythm(self):
+        t = tc.prefs().get("rhythm") or 5
+        for n, b in ((3, self.rh3), (5, self.rh5), (7, self.rh7)):
+            b.role = ["seg", "on"] if n == t else ["seg"]
+            state.set_control_attr(b, "aria-pressed", "true" if n == t else "false")
+        self.rhythm_line.text = tc.rhythm_line(self._days)
+
+    def _rhythm(self, n):
+        tc.set_prefs({"rhythm": n})
+        self._show_rhythm()
+
+    @handle("rh3", "click")
+    def rh3_click(self, **event_args):
+        self._rhythm(3)
+
+    @handle("rh5", "click")
+    def rh5_click(self, **event_args):
+        self._rhythm(5)
+
+    @handle("rh7", "click")
+    def rh7_click(self, **event_args):
+        self._rhythm(7)
+
     def _week(self, days):
         today = datetime.date.today()
         monday = today - datetime.timedelta(days=today.weekday())
@@ -83,7 +116,7 @@ class Home(HomeTemplate):
         return out
 
     def _show_len(self):
-        for m, b in ((7, self.len7), (15, self.len15), (25, self.len25)):
+        for m, b in ((3, self.len3), (7, self.len7), (15, self.len15), (25, self.len25)):
             b.role = ["seg", "on"] if m == self._len else ["seg"]
             state.set_control_attr(b, "aria-pressed", "true" if m == self._len else "false")
         state.set_attr(self.begin_link, "href", router.href("session", "morning", self._len))
@@ -92,6 +125,10 @@ class Home(HomeTemplate):
         self._len = m
         self._show_len()
         tc.set_prefs({"minutes": m})
+
+    @handle("len3", "click")
+    def len3_click(self, **event_args):
+        self._pick(3)
 
     @handle("len7", "click")
     def len7_click(self, **event_args):

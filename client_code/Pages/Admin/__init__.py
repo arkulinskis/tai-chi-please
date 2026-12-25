@@ -2,6 +2,7 @@ from anvil import *
 
 from ._anvil_designer import AdminTemplate
 from ... import state, tc
+from ...Dialogs.LifetimeSales import LifetimeSales
 
 TABS = ["overview", "practice", "feedback", "users", "demo"]
 
@@ -32,6 +33,10 @@ class Admin(AdminTemplate):
         self.s_feedback.text, self.s_items.text = str(d["feedback_new"]), str(d["sessions"])
         self.demo_line.text = "Demo data is %s (%d demo people). Manage it in the Demo data tab." % (
             d["demo"]["state"], d["demo"]["counts"].get("users", 0))
+
+    @handle("sales_button", "click")
+    def sales_button_click(self, **event_args):
+        alert(LifetimeSales(), buttons=[], role="app-dialog", large=True)
 
     # ---- practice (this app's own tab)
     def _practice(self):

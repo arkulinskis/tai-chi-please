@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   var TC = window.TC;
-  TC.PREF_DEFAULTS = { minutes: 15, time: '07:00', voice: true, bell: true, wind: false, music: true, mirror: false, trails: true, circle: false, gentle: false };
+  TC.PREF_DEFAULTS = { minutes: 15, time: '07:00', voice: true, bell: true, wind: false, music: true, mirror: false, trails: true, circle: false, gentle: false, rhythm: 5 };
   TC.prefs = function () {
     var p = {}, k, l = TC.local.prefs();
     for (k in TC.PREF_DEFAULTS) p[k] = TC.PREF_DEFAULTS[k];

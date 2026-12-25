@@ -4,7 +4,7 @@ import anvil.js
 from anvil import *
 
 from ._anvil_designer import ProfileTemplate
-from ... import auth, router, state, tc
+from ... import auth, lifetime, router, state, tc
 
 TOGGLES = ["voice", "bell", "wind", "mirror", "trails", "gentle", "circle"]
 
@@ -24,16 +24,41 @@ class Profile(ProfileTemplate):
 
     def _practice(self, p):
         self._p = p
-        for m, b in ((7, self.len7), (15, self.len15), (25, self.len25)):
+        for m, b in ((3, self.len3), (7, self.len7), (15, self.len15), (25, self.len25)):
             b.role = ["seg", "on"] if p.get("minutes") == m else ["seg"]
             state.set_control_attr(b, "aria-pressed", "true" if p.get("minutes") == m else "false")
+        for n, b in ((3, self.rh3), (5, self.rh5), (7, self.rh7)):
+            b.role = ["seg", "on"] if p.get("rhythm") == n else ["seg"]
+            state.set_control_attr(b, "aria-pressed", "true" if p.get("rhythm") == n else "false")
         self.time_box.text = p.get("time") or "07:00"
         self.ics_hint.text = "A calendar file with a daily %s event. Your calendar reminds you; we never send messages." % (p.get("time") or "07:00")
         for k in TOGGLES:
             getattr(self, "t_" + k).checked = bool(p.get(k))
 
+    def lifetime_click(self, event):
+        lifetime.offer()
+
+    def _rhythm(self, n):
+        self._practice(tc.set_prefs({"rhythm": n}))
+
+    @handle("rh3", "click")
+    def rh3_click(self, **event_args):
+        self._rhythm(3)
+
+    @handle("rh5", "click")
+    def rh5_click(self, **event_args):
+        self._rhythm(5)
+
+    @handle("rh7", "click")
+    def rh7_click(self, **event_args):
+        self._rhythm(7)
+
     def _len(self, m):
         self._practice(tc.set_prefs({"minutes": m}))
+
+    @handle("len3", "click")
+    def len3_click(self, **event_args):
+        self._len(3)
 
     @handle("len7", "click")
     def len7_click(self, **event_args):
@@ -99,6 +124,7 @@ class Profile(ProfileTemplate):
         self.email_line.text = (me.get("email") or "") + (" · member since " + joined if joined else "")
         self.name_box.text = me.get("name") or ""
         self.admin_link.visible = bool(me.get("is_admin"))
+        self.lifetime_link.visible = lifetime.gate_on()
 
     def _show_theme(self):
         t = state.theme()

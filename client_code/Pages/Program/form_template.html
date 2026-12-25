@@ -1,0 +1,29 @@
+<anvil-form layout="Tai_Chi_Please.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap pg">
+      <a class="ui-btn ghost sm" href="#practice"><i class="ic ic-back"></i>Practice</a>
+      <div class="open-hero">
+        <div class="txt">
+          <anvil-component type="Label" name="title" prop:role='["pr-title"]'></anvil-component>
+          <anvil-component type="Label" name="line" prop:role='["pr-lead"]'></anvil-component>
+          <div class="pg-day">
+            <anvil-component type="Label" name="day_title" prop:role='["lrow-name"]'></anvil-component>
+            <anvil-component type="Label" name="day_why" prop:role='["body"]'></anvil-component>
+            <anvil-component type="Label" name="day_n" prop:role='["fine-print"]'></anvil-component>
+          </div>
+          <div class="ui-row">
+            <a class="ui-btn primary lg" href="#session/program" anvil:name="begin_link"><i class="ic ic-play"></i><anvil-component type="Label" name="begin_text" prop:role='["inherit"]'></anvil-component></a>
+          </div>
+          <anvil-component type="Label" name="lock_note" prop:role='["fine-print"]'></anvil-component>
+        </div>
+        <div class="tc-stage tc-open"><anvil-component type="Tai_Chi_Please.Components.Stage" name="stage" prop:seed="15" prop:sun_x="280"></anvil-component></div>
+      </div>
+      <div class="pg-nodes" role="group" aria-label="Mornings"><anvil-component type="RepeatingPanel" name="nodes" prop:item_template="Tai_Chi_Please.Items.DayNode" prop:role='["contents"]'></anvil-component></div>
+      <anvil-component type="Label" name="progress" prop:role='["fine-print"]'></anvil-component>
+      <details class="pg-in"><summary>What is in this morning</summary><anvil-component type="Label" name="day_moves" prop:role='["muted", "measure"]'></anvil-component></details>
+      <h2 class="sec-h">Other programs</h2>
+      <div class="row-list"><anvil-component type="RepeatingPanel" name="others" prop:item_template="Tai_Chi_Please.Items.LinkRow" prop:role='["contents"]'></anvil-component></div>
+      <p class="small muted">Gentle movement, not medical treatment. Keep a steady chair close for anything on one leg, and check with your doctor first if you have a health condition.</p>
+    </div>
+  </anvil-block>
+</anvil-form>

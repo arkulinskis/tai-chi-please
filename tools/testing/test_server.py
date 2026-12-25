@@ -178,6 +178,15 @@ assert call("get_today", today)["stats"]["streak"] == 2
 # preferences
 p = ok(call("save_prefs", {"minutes": 25, "time": "06:30", "voice": False, "circle": 1, "evil": "x"}))["prefs"]
 assert p["minutes"] == 25 and p["time"] == "06:30" and p["voice"] is False and p["circle"] is True and "evil" not in p
+assert ok(call("save_prefs", {"minutes": 3, "rhythm": 3}))["prefs"]["rhythm"] == 3  # the shortest morning, a 3-day rhythm
+bad(call("save_prefs", {"rhythm": 4}))
+bad(call("save_prefs", {"drill": [1]}))
+d = ok(call("save_prefs", {"drill": {"1": 2, "9": 3, "24": 1, "x": 1, "2": 7, "3": True}}))["prefs"]["drill"]
+assert d == {"1": 2, "9": 3}, d
+day1 = dict(good, day=today, kind="program", program="form24.2")
+assert ok(call("log_session", day1, today))["prefs"]["programs"] == {"form24": [2]}
+assert ok(call("log_session", dict(day1, program="form24.99"), today))["prefs"]["programs"] == {"form24": [2]}
+ok(call("save_prefs", {"minutes": 25}))
 bad(call("save_prefs", {"minutes": 12}))
 bad(call("save_prefs", {"time": "25:99"}))
 bad(call("save_prefs", "x"))
@@ -191,7 +200,7 @@ assert len(call("list_sessions")["sessions"]) == 1
 assert denied("admin_practice_stats")
 as_user(admin)
 ps = call("admin_practice_stats")
-assert ps["today"] >= 4 and ps["guest_imports"] == 2 and ps["real"] == 3 and len(ps["per_day"]) == 14 and ps["top_moves"]
+assert ps["today"] >= 4 and ps["guest_imports"] == 2 and ps["real"] == 5 and len(ps["per_day"]) == 14 and ps["top_moves"]
 ok(call("demo_remove"))
 assert M["DemoData"].state() == "removed" and not T.users.search(is_demo=True) and not T.sessions.search(is_demo=True)
 assert len(T.sessions.search()) == 3, "removing demo data keeps real sessions"
@@ -221,5 +230,8 @@ for name, (f, need) in sorted(anvil.server.CALLABLES.items()):
     if name in PUBLIC:
         continue
     assert need, "%s is callable by anyone: add require_user=True (or list it in PUBLIC in test_server.py)" % name
+
+# two first visitors at once: only one of them may load the demo data
+assert M["DemoData"]._claim() is True and M["DemoData"]._claim() is False
 
 print("ALL OK (%d server functions)" % len(anvil.server.CALLABLES))

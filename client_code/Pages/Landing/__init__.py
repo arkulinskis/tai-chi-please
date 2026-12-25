@@ -2,7 +2,8 @@ from anvil import *
 from anvil.js import window
 
 from ._anvil_designer import LandingTemplate
-from ... import state, tc
+from ... import lifetime, state, tc
+from ..Program import program_rows
 
 # The app's video on the Addanapp YouTube channel (APP_MAKER/youtube/manifest.json), shown in the Watch section.
 YT_VIDEO = "pfUc2Z866qQ"
@@ -10,10 +11,14 @@ YT_VIDEO = "pfUc2Z866qQ"
 YT_HOWTO = "yYn-HzAhAdY"
 CYCLE = ["clouds", "horse-mane", "crane", "heel-kick", "single-whip", "snake-rooster"]
 
+# the five moments of a morning: (standing, on a chair, camera angle)
+PHASES = [("wuji", "s-arrive", 20), ("heavens", "waist", 28), ("armpits", "neck-sides", 18), ("clouds", "clouds", 24), ("holdtree", "holdtree", 40)]
+
 
 class Landing(LandingTemplate):
-    """#landing (also "About" for members): a live teacher cycling through six moves of the form among the bamboo,
-    the Watch section, the morning's arc, how it works, features, the lymph section, questions. Static copy lives
+    """#landing (also "About" for members): a live teacher cycling through six moves of the form in an open forest
+    (front, side and back), the morning's arc (pick a moment, standing or on a chair), the order drill, the programs,
+    the lymph section, questions, the Watch section. Static copy lives
     in the template; the hero's caption and the morning circle are set here."""
 
     def __init__(self, args=(), **properties):
@@ -29,10 +34,62 @@ class Landing(LandingTemplate):
         self.dom_nodes["yt_cover"].addEventListener("click", self._play)
         self.dom_nodes["yt_cover_howto"].addEventListener("click", self._play_howto)
         self._caption()
+        self._phase, self._sit = 0, False
+        self._show_phase()
+        self.programs.items = program_rows()
+        window.TC.chain(self.dom_nodes["chain"], window.JSON.parse('{"1":3,"2":3,"3":3,"4":2,"5":2,"6":1}'), {"at": 7})
+        if lifetime.gate_on():
+            self.free_text.text = ("The guided mornings, every seated session, the lymph flow and all the moves are free, with no ads and "
+                                   "no subscription. The long programs and the memory drill for the whole form come with lifetime "
+                                   "access: one payment of $%g, and they stay yours." % lifetime.status().get("price", 29))
         c = state.call_quiet("get_circle")
         if c and c.get("count"):
             self.circle_label.text = state.plural(c["count"], "person", "people") + " practised today"
             self.circle_box.visible = True
+
+    def _show_phase(self):
+        stand, seat, yaw = PHASES[self._phase]
+        for i, b in enumerate((self.ph_arrive, self.ph_wake, self.ph_flow, self.ph_learn, self.ph_still)):
+            b.classes["on"] = i == self._phase
+            state.set_attr(b, "aria-pressed", "true" if i == self._phase else "false")
+        for b, on in ((self.stand_button, not self._sit), (self.sit_button, self._sit)):
+            b.role = ["seg", "on"] if on else ["seg"]
+            state.set_control_attr(b, "aria-pressed", "true" if on else "false")
+        self.arc_stage.seated = self._sit
+        self.arc_stage.move = seat if self._sit else stand
+        self.arc_stage.view(yaw)
+
+    def phase_click(self, event):
+        self._phase = int(event.currentTarget.getAttribute("data-phase"))
+        self._show_phase()
+
+    @handle("stand_button", "click")
+    def stand_button_click(self, **event_args):
+        self._sit = False
+        self._show_phase()
+
+    @handle("sit_button", "click")
+    def sit_button_click(self, **event_args):
+        self._sit = True
+        self._show_phase()
+
+    def _look(self, yaw, button):
+        self.hero.view(yaw, 6 if yaw == 0 else 11)
+        for b in (self.v_front, self.v_side, self.v_back):
+            b.role = ["seg", "on"] if b is button else ["seg"]
+            state.set_control_attr(b, "aria-pressed", "true" if b is button else "false")
+
+    @handle("v_front", "click")
+    def v_front_click(self, **event_args):
+        self._look(0, self.v_front)
+
+    @handle("v_side", "click")
+    def v_side_click(self, **event_args):
+        self._look(90, self.v_side)
+
+    @handle("v_back", "click")
+    def v_back_click(self, **event_args):
+        self._look(180, self.v_back)
 
     def _caption(self):
         mid = CYCLE[self._i % len(CYCLE)]

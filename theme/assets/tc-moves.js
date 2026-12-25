@@ -14,7 +14,8 @@
 
   TC.CATS = {
     warm: { name: 'Warm-ups', short: 'Warm-up', icon: 'sunrise', blurb: 'Wake the joints, loosen the spine, arrive in the body.' },
-    qigong: { name: 'Morning qigong', short: 'Qigong', icon: 'wind', blurb: 'Five pieces of the Eight Brocades (Ba Duan Jin), the classic 800-year-old morning set.' },
+    qigong: { name: 'Morning qigong', short: 'Qigong', icon: 'wind', blurb: 'All Eight Brocades (Ba Duan Jin), the classic 800-year-old morning set.' },
+    seated: { name: 'On a chair', short: 'Seated', icon: 'chair', blurb: 'Made for sitting. The seated sessions also use the arms and waist of the standing moves.' },
     lymph: { name: 'Lymph self-massage', short: 'Lymph', icon: 'drop', blurb: 'Feather-light strokes that help lymph flow back toward the heart. Neck first, then armpits, belly, groin.' },
     form: { name: 'The 24-step form', short: 'Form', icon: 'bamboo', blurb: 'Yang-style simplified tai chi, the most practised form in the world, learned one move at a time.' },
     cool: { name: 'Cool-down', short: 'Cool-down', icon: 'lotus', blurb: 'Gather the energy, settle the breath, carry the calm into the day.' }
@@ -93,6 +94,26 @@
       tip: "The shoulders stay level and quiet; only the head and upper back turn.",
       start: { lf: F(10, 0, 0, 3), rf: F(-10, 0, 0, -3), sink: 3, lh: [24, -48, 10], rh: [-24, -48, 10] },
       keys: [[2.5, { hdy: 0, wy: 0 }, 'out', 2], [3, { hdy: 75, wy: 14 }, 'in', 1], [2.5, { hdy: 0, wy: 0 }, 'out', 2], [3, { hdy: -75, wy: -14 }, 'in', 1]] },
+    { id: 'sway', cat: 'qigong', name: 'Sway the head, swing the tail', zh: '摇头摆尾去心火', py: 'Yáo tóu bǎi wěi qù xīn huǒ', secs: 50, both: true,
+      about: "The fifth brocade: a long, low curve of the whole spine over a steady horse stance. Tradition says it puts out the fire of the heart.",
+      steps: ["Take a wide, easy horse stance and rest the hands on the thighs.", "Breathe out and lean the upper body toward the left knee, the neck long.", "Swing slowly through the low centre to the other side, while the tailbone sways the opposite way.", "Breathe in and rise back to the middle. Then circle the other way."],
+      tip: "Fold at the hips and keep the back long. A small curve is a good curve.",
+      start: { lf: F(26, 0, 0, 10), rf: F(-26, 0, 0, -10), sink: 14, lh: [19, -40, 14], rh: [-19, -40, 14] },
+      keys: [[2.4, { px: 0, lean: 3, wy: 0, sink: 14, hdp: 0, lh: [19, -40, 14], rh: [-19, -40, 14] }, 'in', 3], [2.8, { px: 8, lean: 24, wy: 24, sink: 17, hdp: 6, lh: [19, -37, 20], rh: [-22, -34, 20] }, 'out', 1],
+        [2.8, { px: 0, lean: 30, wy: 0, sink: 18, lh: [20, -34, 24], rh: [-20, -34, 24] }, 'out', 2], [2.6, { px: -8, lean: 20, wy: -22, sink: 17, lh: [22, -34, 20], rh: [-19, -38, 18] }, 'in', 2], [1.2, { px: -3, lean: 8, wy: -6, sink: 15 }, 'in', 3]] },
+    { id: 'toes', cat: 'qigong', name: 'Hands to the feet', zh: '两手攀足固肾腰', py: 'Liǎng shǒu pān zú gù shèn yāo', secs: 50,
+      about: "The sixth brocade: a slow bow from the hips that lengthens the whole back of the body, with the hands tracing the legs.",
+      steps: ["Breathe in and float both arms up beside the ears.", "Breathe out and fold forward from the hips with soft knees, the hands sliding toward the shins or the feet.", "Let the head and the arms hang for one easy breath.", "Breathe in and roll up slowly, the hands tracing the legs back to the waist."],
+      tip: "Only as far as the backs of the legs allow. If you feel dizzy or your back complains, bend a little and keep the head above the heart.",
+      start: { lf: F(12, 0, 0, 3), rf: F(-12, 0, 0, -3), sink: 3, lh: [17, -44, 12], rh: [-17, -44, 12] },
+      keys: [[3, { lean: 0, sink: 3, hdp: 0, lh: [17, -44, 12], rh: [-17, -44, 12] }, 'in', 3], [1.4, { lh: [18, -6, 44], rh: [-18, -6, 44] }, 'in', 0], [2, { lh: [13, 54, 8], rh: [-13, 54, 8], sink: 0, hdp: -8 }, 'in', 0],
+        [2, { lean: 34, sink: 5, hdp: 4, lh: [13, 6, 50], rh: [-13, 6, 50] }, 'out', 1], [2, { lean: 62, sink: 9, hdp: 14, lh: [10, -25, 47], rh: [-10, -25, 47] }, 'out', 1], [2.6, { lean: 66, hdp: 18 }, 'out', 2], [2.2, { lean: 34, sink: 6, hdp: 10, lh: [13, -44, 26], rh: [-13, -44, 26] }, 'in', 3]] },
+    { id: 'fists', cat: 'qigong', name: 'Clenched fists, bright eyes', zh: '攒拳怒目增气力', py: 'Cuán quán nù mù zēng qì lì', secs: 45, both: true,
+      about: "The seventh brocade: slow punches from a horse stance with a wide, bright gaze. Strength that arrives without hurry.",
+      steps: ["Sit into a horse stance, loose fists beside the waist, palms up.", "Breathe out and push the left fist slowly forward at shoulder height, eyes wide and bright.", "Breathe in, open the hand and draw it back to the waist. Then the right."],
+      tip: "The shoulder stays down and the fist closes only at the very end of the push.",
+      start: { lf: F(25, 0, 0, 8), rf: F(-25, 0, 0, -8), sink: 14, lh: [18, -36, 10], rh: [-18, -36, 10] },
+      keys: [[2.2, { lh: [18, -36, 10], rh: [-18, -36, 10], wy: 0, sink: 14 }, 'in', 0], [2.8, { lh: [8, -5, 50], wy: -10, sink: 16 }, 'out', 1], [1.2, { lh: [8, -4, 51] }, 'out', 1], [2.2, { lh: [16, -20, 32], wy: -4, sink: 15 }, 'in', 2]] },
     { id: 'bounce', cat: 'qigong', name: 'Bouncing on the toes', zh: '背后七颠百病消', py: 'Bèi hòu qī diān bǎi bìng xiāo', secs: 25,
       about: "The last of the Eight Brocades: 'seven bounces and the hundred illnesses vanish'. A gentle jolt that shakes the whole body awake, and a lovely pump for the lymph in the legs.",
       steps: ["Feet together, arms relaxed.", "Breathe in and rise onto the balls of the feet, lifting the crown.", "Breathe out and drop the heels lightly to the ground. Seven times."],
@@ -287,6 +308,18 @@
       keys: [[2.6, { lf: F(15, 0, 0, 3), rf: F(-15, 0, 0, -3), px: 0, sink: 7, lh: [2, -12, 24], rh: [-1, -10, 26] }, 'in', 4], [2.2, { lh: [15, -12, 32], rh: [-15, -12, 32] }, 'in', 0],
         [4, { lh: [20, -50, 8], rh: [-20, -50, 8], sink: 2 }, 'out', 1], [1.4, { px: -5 }, '', 2], [1.6, { lf: F(5, 0, 0, 2), px: 0, sink: 0 }, '', 2], [3, { lh: [20, -53, 5], rh: [-20, -53, 5] }, '', 3]] },
 
+    /* ------------------------------------------------------------- made for sitting (the pose is already on the chair) */
+    { id: 's-arrive', cat: 'seated', name: 'Sitting tall', zh: '坐桩', py: 'Zuò zhuāng', secs: 45,
+      about: "The seated version of quiet standing: both feet planted, both sitting bones heavy, the crown light.",
+      steps: ["Sit toward the front of a steady chair without wheels, both feet flat on the floor.", "Breathe in and let the crown of the head float up, away from the seat.", "Breathe out and let the shoulders, the belly and the hands grow heavy."],
+      tip: "If your back tires, slide back and use the chair. That counts too.",
+      start: TC.SEATED, keys: [[4.5, { sh: 0, lean: 1, lh: [14, -36, 22], rh: [-14, -36, 22] }, 'out', 2], [4, { sh: 1.2, lean: -1, lh: [14, -35, 21], rh: [-14, -35, 21] }, 'in', 1]] },
+    { id: 's-steps', cat: 'seated', name: 'Heel and toe steps', zh: '坐步', py: 'Zuò bù', secs: 45, both: true,
+      about: "Tai chi walking without the weight: heel, then the whole foot, then back. The same quiet step you would use standing.",
+      steps: ["Lean a little into the right hip, so the left foot feels light.", "Lift the left foot and touch the heel down in front, toes up.", "Bring it home and let the whole foot settle. Then the right foot."],
+      tip: "Place the foot like a cat, without a sound. Hold the sides of the seat if you want to.",
+      start: TC.SEATED, keys: [[1.6, { side: 0, lf: F(13, 44, 0, 4) }, 'out', 2], [1.4, { side: -4 }, 'in', 0], [1.3, { lf: F(13, 50, 8, 4) }, 'in', 1], [1.5, { lf: F(13, 58, 0, 4, 1) }, 'out', 1], [1.3, { lf: F(13, 50, 7, 4) }, 'in', 2]] },
+
     /* ------------------------------------------------------------- cool-down */
     { id: 'warm-hands', cat: 'cool', name: 'Warm palms, rested eyes', zh: '熨目', py: 'Yùn mù', secs: 25,
       about: "Rub the palms until they glow, then rest them over the eyes. A classic qigong close that brings you gently back.",
@@ -299,6 +332,9 @@
 
   /* Gentle mode: a text-only tip (not spoken) for the moves that ask most of the knees, the back or the balance. */
   var GENTLE_TIPS = {
+    sway: "Gentle: stand high, feet a little closer, and draw half the circle.",
+    toes: "Gentle: slide the hands only to the knees, and come up whenever you like.",
+    fists: "Gentle: stand higher; the arms do the work.",
     archer: "Gentle: a narrow, high horse stance is plenty. Knees over the toes, never past them.",
     'horse-mane': "Gentle: take a short step and a high bow stance. The front knee stays behind the toes.",
     'brush-knee': "Gentle: a short, high step. Brush past the thigh rather than the knee if bending feels like work.",
@@ -309,6 +345,30 @@
     needle: "Gentle: a small nod forward from the hips is enough. Keep the knees soft and the back long."
   };
   M.forEach(function (m) { if (GENTLE_TIPS[m.id]) m.gentleTip = GENTLE_TIPS[m.id]; });
+  /* Seated sessions: what the teacher says when a standing move is done on the chair. Same number of steps as the move
+     (the keyframes point at them); moves without an entry read the same sitting or standing. */
+  var SEATED_TEXT = {
+    neck: { steps: ["Sit tall, the hands resting on the thighs."] },
+    shoulders: { steps: ["Let the hands rest on the thighs."] },
+    waist: { steps: ["Both feet flat, the hands loose on the thighs.", "Turn gently from the waist and let the arms follow.", "Come back through the centre without effort."], tip: "Both sitting bones stay on the chair; the turn is above them." },
+    archer: { steps: ["Sit tall with the feet a little wider; cross the wrists in front of the chest."], tip: "Both feet stay heavy on the floor while the chest opens." },
+    owl: { steps: ["Sit tall, the hands resting on the thighs."] },
+    commence: { steps: ["Sit near the front of the chair, feet flat and hip-width apart.", null, "Breathe out: let the elbows sink and press the palms down toward the thighs."] },
+    clouds: { steps: ["Turn a little left: the left hand floats up in front of the face, palm in, the right hand sweeps low above the thighs.", null, "Let the weight settle into the left hip.", "And then into the right hip."] },
+    holdtree: { steps: ["Both feet flat, the spine tall, clear of the back of the chair.", null, "Breathe out: let the weight drain into the seat and the feet."] }
+  };
+  /* The move as it is taught in a session step: {id, seated} -> a move with the right words. */
+  var seatedCache = {};
+  TC.moveFor = function (step) {
+    var m = TC.MOVE[step.id], s = SEATED_TEXT[step.id];
+    if (!step.seated || !s) return m;
+    if (seatedCache[step.id]) return seatedCache[step.id];
+    var o = {}, k; for (k in m) o[k] = m[k];
+    o.steps = m.steps.map(function (t, i) { return s.steps[i] || t; }); o.tip = s.tip || m.tip;
+    return (seatedCache[step.id] = o);
+  };
+  TC.SEATED_IDS = Object.keys(SEATED_TEXT);
+
   TC.GENTLE_CHAIR = "Keep a chair beside you, and stop if anything hurts.";
 
   TC.MOVES = M;
@@ -370,7 +430,10 @@
 
   /* ---------------------------------------------------------------- sessions */
   TC.KINDS = {
-    morning: { title: 'Morning flow', icon: 'sunrise', line: 'Warm-up, lymph massage, your next tai chi move, stillness.', lengths: [7, 15, 25], dflt: 15 },
+    morning: { title: 'Morning flow', icon: 'sunrise', line: 'Warm-up, lymph massage, your next tai chi move, stillness.', lengths: [3, 7, 15, 25], dflt: 15 },
+    seated: { title: 'On a chair', icon: 'chair', line: 'The whole practice sitting down: shoulders, waist, breath and cloud hands. Use a steady chair without wheels.', lengths: [5, 10], dflt: 10 },
+    brocades: { title: 'All Eight Brocades', icon: 'wind', line: 'The complete Ba Duan Jin in its traditional order, framed by standing practice.', minutes: 12 },
+    program: { title: 'Program', icon: 'calendar', line: '' },
     lymph: { title: 'Lymph flow', icon: 'drop', line: 'The full self-massage sequence, neck to legs, with deep breathing.', minutes: 9 },
     qigong: { title: 'Morning qigong', icon: 'wind', line: 'Five of the Eight Brocades, framed by standing practice.', minutes: 8 },
     form: { title: 'Form practice', icon: 'bamboo', line: 'Only tai chi: the moves you know, plus the one you are learning.', minutes: 10 },
@@ -383,6 +446,7 @@
       var id = s[0], L = TC.moveLength(id), secs = s[1], off = s[2] || 0;
       var reps = Math.max(1, Math.round(secs / L));
       if (s[3]) return { id: id, secs: Math.round(s[3]), offset: off, label: s[4] || '' };
+      if (s[5]) return { id: id, secs: Math.round(reps * L), offset: off, label: s[4] || '', seated: true };
       return { id: id, secs: Math.round(reps * L), offset: off, label: s[4] || '' };
     });
   }
@@ -391,10 +455,14 @@
   TC.compose = function (kind, arg, progress, opts) {
     progress = progress || {};
     opts = opts || {};
-    var K = TC.KINDS[kind] ? kind : 'morning', list = [], title = TC.KINDS[K].title;
+    var K = TC.KINDS[kind] ? kind : 'morning', list = [], title = TC.KINDS[K].title, line = '', steps3;
     if (K === 'morning') {
-      var m = [7, 15, 25].indexOf(+arg) >= 0 ? +arg : 15;
+      var m = [3, 7, 15, 25].indexOf(+arg) >= 0 ? +arg : 15;
       title = 'Morning flow · ' + m + ' min';
+      if (m === 3) {  // the minimum morning: nothing to learn, nothing to decide
+        steps3 = stepsFor([['wuji', 24], ['shoulders', 27], ['waist', 28], ['heavens', 38], ['lbreath', 27], ['warm-hands', 18]]);
+        return { kind: K, gentle: !!opts.gentle, arg: arg, title: title, steps: steps3, secs: steps3.reduce(function (s, x) { return s + x.secs; }, 0) };
+      }
       var head = [['wuji', 40]];
       var warm = m >= 15 ? [['neck', 35], ['shoulders', 30], ['waist', 45], ['hips', 30], ['tapping', 50]] : [['neck', 30], ['waist', 35]];
       var qi = m >= 25 ? [['heavens', 50], ['archer', 55], ['separate', 45], ['owl', 40], ['bounce', 25]] : m >= 15 ? [['heavens', 45], ['separate', 40]] : [];
@@ -414,6 +482,18 @@
       list = [['lbreath', 45], ['collarbone', 40], ['neck-sides', 40], ['ears', 30], ['face', 30], ['armpits', 60], ['arm-sweeps', 60], ['belly', 50], ['groin', 40], ['thighs', 50], ['lbreath', 40]];
     } else if (K === 'qigong') {
       list = [['wuji', 40], ['heavens', 70], ['archer', 70], ['separate', 60], ['owl', 50], ['bounce', 30], ['holdtree', 60], ['warm-hands', 25]];
+    } else if (K === 'seated') {
+      var sm = +arg === 5 ? 5 : 10;
+      title = 'On a chair · ' + sm + ' min';
+      list = sit(sm === 5 ? [['s-arrive', 34], ['shoulders', 30], ['waist', 38], ['heavens', 50], ['s-steps', 42], ['clouds', 60], ['warm-hands', 25]]
+        : [['s-arrive', 45], ['neck', 48], ['shoulders', 40], ['waist', 55], ['heavens', 75], ['archer', 65], ['s-steps', 60], ['commence', 48], ['clouds', 95], ['holdtree', 55], ['warm-hands', 25]]);
+    } else if (K === 'brocades') {
+      list = [['wuji', 40], ['heavens', 88], ['archer', 88], ['separate', 80], ['owl', 66], ['sway', 95], ['toes', 78], ['fists', 85], ['bounce', 28], ['holdtree', 55], ['warm-hands', 25]];
+    } else if (K === 'program') {
+      var pr = TC.programDay(arg);
+      title = pr.program.name + ' · morning ' + pr.day;
+      line = pr.d.t + '. ' + pr.d.why;
+      list = pr.d.list;
     } else if (K === 'form') {
       var nx2 = TC.nextMove(progress) || 'closing', kn = TC.learned(progress);
       var ids = kn.length ? kn : TC.PATH.slice(0, 2);
@@ -430,16 +510,116 @@
     } else if (K === 'move') {
       var mv = TC.MOVE[arg] ? arg : 'commence';
       title = TC.MOVE[mv].name;
-      list = [['wuji', 25], [mv, 180]];
+      list = TC.MOVE[mv].cat === 'seated' ? [['s-arrive', 25], [mv, 150]] : [['wuji', 25], [mv, 180]];
     } else if (K === 'custom') {
       var picks = String(arg || '').split(',').filter(function (id) { return TC.MOVE[id]; }).slice(0, 30);
       if (!picks.length) picks = ['wuji', 'commence', 'closing'];
       list = picks.map(function (id) { return [id, Math.max(45, TC.MOVE[id].secs)]; });
     }
-    if (opts.gentle && K !== 'move') list = list.map(function (s) { return s[0] === 'bounce' ? ['wuji'].concat(s.slice(1)) : s; });
+    if (opts.gentle && K !== 'move' && K !== 'seated') list = list.map(function (s) { return s[0] === 'bounce' ? ['wuji'].concat(s.slice(1)) : s; });
     var steps = stepsFor(list);
-    return { kind: K, gentle: !!opts.gentle, arg: arg || '', title: title, steps: steps, secs: steps.reduce(function (s, x) { return s + x.secs; }, 0) };
+    steps.forEach(function (s) { if (TC.MOVE[s.id].cat === 'seated') s.seated = true; });
+    return { kind: K, gentle: !!opts.gentle, arg: arg || '', title: title, line: line, steps: steps, secs: steps.reduce(function (s, x) { return s + x.secs; }, 0) };
   };
+
+  /* ---------------------------------------------------------------- programs: a plan, one morning at a time */
+  function sit(list) { return list.map(function (s) { return [s[0], s[1], s[2] || 0, s[3] || null, s[4] || '', true]; }); }
+  function nm(id) { return TC.MOVE[id].name; }
+  var OPEN = [['wuji', 30], ['shoulders', 27], ['waist', 34]], SHUT = [['holdtree', 36], ['warm-hands', 18]];
+  var BRO = ['heavens', 'archer', 'separate', 'owl', 'sway', 'toes', 'fists', 'bounce'];
+  function form24() {
+    var out = [];
+    TC.PATH.forEach(function (id, i) {
+      var back = TC.PATH.slice(Math.max(0, i - 3), i);
+      out.push({ t: nm(id), why: 'Meet the move: watch one round first, then follow slowly.', list: OPEN.concat([[id, 180, 0, null, 'new']], SHUT) });
+      out.push({ t: nm(id) + ', joined up', why: back.length ? 'The same move again, now arriving from the ones before it.' : 'The same move again, slower than yesterday.', list: OPEN.concat(back.map(function (b) { return [b, 50]; }), [[id, 120]], SHUT) });
+    });
+    return out;
+  }
+  function brocades() {
+    var out = [];
+    BRO.forEach(function (id, i) {
+      out.push({ t: nm(id), why: 'Learn brocade ' + (i + 1) + ' of 8 on its own.', list: [['wuji', 30], ['shoulders', 27], [id, 170, 0, null, 'new']].concat(SHUT) });
+      out.push({ t: 'Brocades 1 to ' + (i + 1), why: 'Everything so far, in order.', list: [['wuji', 30]].concat(BRO.slice(0, i + 1).map(function (b, j) { return [b, j === i ? 70 : 40]; }), SHUT) });
+    });
+    for (var d = 0; d < 5; d++) out.push({ t: d < 4 ? 'The whole set' : 'The whole set, unhurried', why: 'All eight, ' + ['with time to think', 'a little smoother', 'breath leading the hands', 'eyes half closed', 'as slowly as you like'][d] + '.', list: [['wuji', 30]].concat(BRO.map(function (b) { return [b, 44 + d * 9]; }), SHUT) });
+    return out;
+  }
+  function steps14() {
+    var L = [['Where is the weight?', 'Feel the full foot and the empty foot. The gold ring shows the teacher\'s full foot.', [['commence', 70], ['clouds', 90]]],
+      ['Stepping forward', 'Heel first, empty foot first, weight last.', [['brush-knee', 130]]], ['Forward, both sides', 'The same step in another shape.', [['horse-mane', 120], ['brush-knee', 60]]],
+      ['Stepping back', 'Toes first, then the heel. Look ahead, not down.', [['monkey', 140]]], ['Stepping sideways', 'Small steps, level hips.', [['clouds', 140]]],
+      ['Light in front', 'Sit on the back leg until the front foot could float.', [['crane', 80], ['lute', 80]]], ['A quiet week\'s end', 'Forward, back and sideways, slowly.', [['brush-knee', 70], ['monkey', 70], ['clouds', 70]]],
+      ['One knee up', 'Stand beside a chair. Lift only as high as stays calm.', [['heel-kick', 130]]], ['One knee up, again', 'Yesterday\'s move, one breath slower.', [['high-pat', 60], ['heel-kick', 100]]],
+      ['Corners', 'Step to the corner, not across yourself.', [['shuttles', 140]]], ['Turning the hips', 'The whole leg turns, never just the knee.', [['single-whip', 120], ['clouds', 60]]],
+      ['Low and high', 'Stay high. The shape matters, not the depth.', [['snake-rooster', 140]]], ['Everything that steps', 'Each step you know, once around.', [['brush-knee', 50], ['monkey', 50], ['clouds', 50], ['shuttles', 50], ['heel-kick', 50]]],
+      ['Your own pace', 'Walk through it as if on thin ice.', [['horse-mane', 60], ['brush-knee', 60], ['monkey', 60], ['clouds', 60], ['closing', 40]]]];
+    return L.map(function (d) { return { t: d[0], why: d[1], list: [['wuji', 30], ['hips', 34]].concat(d[2], [['holdtree', 36], ['warm-hands', 18]]) }; });
+  }
+  TC.PROGRAMS = [
+    { id: 'first7', name: 'First seven mornings', zh: '初', free: true, icon: 'sunrise', line: 'Never done this before? Four to eight minutes a morning, one new thing a day.', days: [
+      { t: 'Arrive', why: 'Standing, breathing, loosening the shoulders.', list: [['wuji', 60], ['shoulders', 50], ['neck', 48], ['lbreath', 45], ['warm-hands', 25]] },
+      { t: 'The waist leads', why: 'In tai chi everything turns from the waist.', list: [['wuji', 40], ['waist', 80], ['hips', 50], ['holdtree', 45], ['warm-hands', 18]] },
+      { t: 'Two brocades', why: 'The first two pieces of an 800-year-old set.', list: [['wuji', 30], ['shoulders', 30], ['heavens', 90], ['separate', 80], ['warm-hands', 25]] },
+      { t: 'A light touch', why: 'The short lymph self-massage, feather-light.', list: [['lbreath', 45], ['collarbone', 40], ['neck-sides', 40], ['armpits', 50], ['belly', 50], ['lbreath', 36]] },
+      { t: 'Commencing form', why: 'The first move of the 24-step form.', list: OPEN.concat([['commence', 160, 0, null, 'new']], SHUT) },
+      { t: "Part the wild horse's mane", why: 'Your first steps. Feet first, arms later.', list: OPEN.concat([['commence', 50], ['horse-mane', 180, 0, null, 'new']], SHUT) },
+      { t: 'All together', why: 'A little of everything you met this week.', list: OPEN.concat([['heavens', 45], ['collarbone', 30], ['armpits', 45], ['commence', 50], ['horse-mane', 90]], SHUT) }] },
+    { id: 'chair7', name: 'Seven mornings on a chair', zh: '坐', free: true, icon: 'chair', line: 'The whole week sitting down. For sore knees, tired days, the office, or any day you like.', days: [
+      { t: 'Sitting tall', why: 'Find the feet, the seat and the breath.', list: sit([['s-arrive', 70], ['shoulders', 45], ['neck', 48], ['warm-hands', 25]]) },
+      { t: 'Turning', why: 'A soft turn from the waist wakes the back.', list: sit([['s-arrive', 40], ['shoulders', 30], ['waist', 80], ['owl', 60], ['warm-hands', 25]]) },
+      { t: 'Reaching', why: 'Long arms, quiet shoulders.', list: sit([['s-arrive', 40], ['heavens', 90], ['separate', 80], ['warm-hands', 25]]) },
+      { t: 'Light feet', why: 'Tai chi walking, sitting down.', list: sit([['s-arrive', 40], ['s-steps', 120], ['commence', 50], ['warm-hands', 25]]) },
+      { t: 'Cloud hands', why: 'The best loved move of the form, from a chair.', list: sit([['s-arrive', 40], ['waist', 45], ['clouds', 130], ['holdtree', 45], ['warm-hands', 25]]) },
+      { t: 'Drawing the bow', why: 'Open the chest, look far.', list: sit([['s-arrive', 40], ['shoulders', 30], ['archer', 100], ['owl', 50], ['warm-hands', 25]]) },
+      { t: 'All together', why: 'Ten quiet minutes with everything in it.', list: sit([['s-arrive', 45], ['shoulders', 36], ['waist', 45], ['heavens', 65], ['archer', 65], ['s-steps', 60], ['clouds', 95], ['holdtree', 45], ['warm-hands', 25]]) }] },
+    { id: 'form24', name: 'The 24 steps in eight weeks', zh: '廿四', icon: 'bamboo', line: 'Five mornings a week. Each move gets two: one to meet it, one to join it to the moves before.', days: form24() },
+    { id: 'brocades21', name: 'Eight Brocades, 21 mornings', zh: '八', icon: 'wind', line: 'One brocade at a time until the whole set flows in its traditional order.', days: brocades() },
+    { id: 'steps14', name: 'Quiet feet, 14 mornings', zh: '步', icon: 'feet', line: 'Only the footwork: forward, back, sideways, corners and one leg at a time. Good beside a chair.', days: steps14() }
+  ];
+  /* 'form24.3' -> {program, day: 3, d: the day}. Unknown input falls back to the first morning of the first program. */
+  TC.programDay = function (arg) {
+    var a = String(arg || '').split('.'), p = TC.PROGRAMS.filter(function (x) { return x.id === a[0]; })[0] || TC.PROGRAMS[0], n = Math.max(1, Math.min(p.days.length, parseInt(a[1], 10) || 1));
+    return { program: p, day: n, d: p.days[n - 1] };
+  };
+
+  /* ---------------------------------------------------------------- what comes next? the 23 joins of the 24-step form */
+  /* LINKS[i] = the thread from step i+1 to step i+2: something in the body that hands one move to the next. */
+  TC.LINKS = [
+    "Your palms have just pressed down to the belly. Turn right and they close around a ball.",
+    "The last mane is parted. The hands gather one more ball, and the back foot takes the weight.",
+    "The crane's high hand drops and circles past the ear: that is the hand that pushes.",
+    "After the last push the weight rocks back, and the front heel rests lightly, like someone tuning a lute.",
+    "The lute opens: one palm turns up in front, the other circles back to the ear. Now you walk backwards.",
+    "After the last step back the hands gather a ball. Ward off, roll back, press, push.",
+    "The same four energies again, on the other side. Turn all the way round.",
+    "The right hand is already out to the side after the push. Pinch the fingertips: a whip handle.",
+    "From the wide stance of the whip the waist turns, and the hands start to drift like clouds.",
+    "The clouds stop on the right, and the right hand becomes the hook again.",
+    "The hook opens, both palms turn up, and the back foot half steps in. Pat the horse.",
+    "The patting hand meets the other: wrists cross, a knee lifts. Kick with the right heel.",
+    "The kicking foot lands in front, and both fists circle up to the ears.",
+    "Shift back and turn around. The wrists cross again. Now the left heel.",
+    "The left foot returns and slides out low: the snake creeps down, then stands up as a rooster.",
+    "Snake and rooster once more, on the other leg.",
+    "The rooster's lifted foot steps down to a corner. The shuttles go corner to corner.",
+    "Both shuttles are thrown. The back foot half steps in and the hand drops like a needle.",
+    "The needle rises out of the sea and opens like a fan.",
+    "Turn right round from the fan with a fist: deflect, parry, punch.",
+    "The punch is still out. Slip the left hand under the arm, sit back, and push.",
+    "After the push turn right and open the arms wide, until the wrists cross.",
+    "Crossed hands separate, float down, and the feet come together."
+  ];
+  /* Step n of the form as the teacher shows it in the drill: only its own side, so step 7 never gives away step 8. */
+  TC.formKeys = function (n) {
+    var f = TC.FORM24[n - 1], keys = TC.moveKeys(f[3]), out = keys;
+    if (f[4]) { out = keys.filter(function (k) { return !!k.mir === (f[4] === 2); }); out.moveId = f[3]; out.chair = false; }
+    return out;
+  };
+  TC.LINK_SETS = [
+    { key: 'seed', name: 'Seed', from: 1, to: 3, free: true }, { key: 'shoot', name: 'Shoot', from: 4, to: 6, free: true }, { key: 'stalk', name: 'Stalk', from: 7, to: 11 },
+    { key: 'node', name: 'Node', from: 12, to: 15 }, { key: 'leaf', name: 'Leaf', from: 16, to: 20 }, { key: 'grove', name: 'Grove', from: 21, to: 23 }
+  ];
 
   /* ---------------------------------------------------------------- feelings + morning thoughts */
   TC.FEELS = [[1, 'Heavy'], [2, 'Tired'], [3, 'Okay'], [4, 'Good'], [5, 'Bright']];

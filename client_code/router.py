@@ -22,6 +22,8 @@ PAGES = {
     "learn": (None, "Learn"),
     "move": (None, "Move"),
     "session": (None, "Practice"),
+    "recall": (None, "What comes next?"),
+    "program": (None, "Programs"),
     "journal": ("user", "Journal"),
     "profile": ("user", "Your profile"),
     "admin": ("admin", "Admin"),
@@ -34,7 +36,7 @@ _r: dict = {"after": "", "listening": False, "page": None}
 
 def nav_links(page):
     me = state.me()
-    lit = "learn" if page == "move" else page  # a move belongs to Learn
+    lit = {"move": "learn", "recall": "learn", "program": "practice"}.get(page, page)  # a move belongs to Learn
     return [{"page": p, "label": label, "icon": icon, "on": p == lit} for p, label, icon, who in NAV if me or not who]
 
 
@@ -61,6 +63,12 @@ def _form(name):
     if name == "session":
         from .Pages.Session import Session
         return Session
+    if name == "recall":
+        from .Pages.Recall import Recall
+        return Recall
+    if name == "program":
+        from .Pages.Program import Program
+        return Program
     if name == "journal":
         from .Pages.Journal import Journal
         return Journal
@@ -92,6 +100,11 @@ def title_for(name, args):
         m = tc.move(args[0])
         if m:
             return m["name"]
+    if name == "program" and args:
+        from . import tc
+        p = tc.program(args[0])
+        if p:
+            return p["name"]
     return PAGES[name][1]
 
 

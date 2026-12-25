@@ -7,6 +7,7 @@
     tc.status / next_move / learned / stage_of   the learning path (same rules as TC.* in tc-moves.js)
     tc.today(), tc.greeting(), tc.thought(), tc.mmss(), tc.feel_name()
 """
+import datetime
 import json
 
 import anvil.server
@@ -16,7 +17,8 @@ from . import state
 
 KEY = "taichiplease"  # browser storage prefix (UI.config.key), the same as the JavaScript version
 PREF_DEFAULTS = {"minutes": 15, "time": "07:00", "voice": True, "bell": True, "wind": False, "music": True,
-                 "mirror": False, "trails": True, "circle": False, "gentle": False}
+                 "mirror": False, "trails": True, "circle": False, "gentle": False, "rhythm": 5,
+                 "programs": {}, "drill": {}}
 _c: dict = {}
 
 
@@ -42,6 +44,90 @@ def cat(c):
 
 def kind(k):
     return catalog()["kinds"].get(k) or {}
+
+
+def seated_move(move_id):
+    """True when the move belongs to the made-for-sitting category."""
+    return (move(move_id) or {}).get("cat") == "seated"
+
+
+# ---------------------------------------------------------------- programs, the drill, the weekly rhythm
+def programs():
+    return catalog()["programs"]
+
+
+def program(pid):
+    return next((p for p in programs() if p["id"] == pid), None)
+
+
+def program_done(pid):
+    """The mornings of a program already practised, as a list of day numbers."""
+    days = set((prefs().get("programs") or {}).get(pid) or [])
+    for s in guest_sessions():
+        a, _, n = str(s.get("program") or "").partition(".")
+        if a == pid and n.isdigit():
+            days.add(int(n))
+    return sorted(days)
+
+
+def program_next(pid):
+    """The first morning not practised yet, or None when the program is complete."""
+    done = set(program_done(pid))
+    return next((i for i in range(1, len(program(pid)["days"]) + 1) if i not in done), None)
+
+
+def drill():
+    """{'1'..'23': 0..3}: how firmly each join of the form is remembered."""
+    return prefs().get("drill") or {}
+
+
+def save_drill(changes):
+    """Keep the outcome of a round: {join number: 0..3}."""
+    if not changes:
+        return
+    d = dict(drill())
+    d.update({str(k): v for k, v in changes.items()})
+    if not state.me():
+        _set("guest.drill", d)
+    set_prefs({"drill": d})
+
+
+def form_step(n):
+    """Step n (1..24) of the form as {n, name, zh, id, side}."""
+    f = catalog()["form24"][n - 1]
+    return {"n": f[0], "name": f[1], "zh": f[2], "id": f[3], "side": f[4]}
+
+
+def rhythm(days, target=None):
+    """A kind measure instead of a streak: mornings this week, and how many weeks in a row reached the target.
+    This week only ever adds to the run; a week still going never breaks it."""
+    target = int(target or prefs().get("rhythm") or 5)
+    t = datetime.date.fromisoformat(today())
+    monday = t - datetime.timedelta(days=t.weekday())
+    per: dict = {}
+    for d in set(days or []):
+        x = datetime.date.fromisoformat(d)
+        m = x - datetime.timedelta(days=x.weekday())
+        per[m] = per.get(m, 0) + 1
+    week = per.get(monday, 0)
+    weeks, m = (1 if week >= target else 0), monday - datetime.timedelta(days=7)
+    while per.get(m, 0) >= target:
+        weeks += 1
+        m -= datetime.timedelta(days=7)
+    return {"target": target, "week": week, "weeks": weeks, "left": max(0, target - week)}
+
+
+def rhythm_line(days):
+    r = rhythm(days)
+    if r["left"] == 0:
+        line = "Your rhythm for this week is complete: %s." % state.plural(r["week"], "morning")
+    elif r["week"]:
+        line = "%d of %d mornings this week. Rest days belong to it." % (r["week"], r["target"])
+    else:
+        line = "A new week. Three quiet minutes count as a morning."
+    if r["weeks"] > 1:
+        line += " %d weeks in rhythm." % r["weeks"]
+    return line
 
 
 def learned_at():
@@ -115,8 +201,13 @@ def progress():
 
 def import_guest():
     """After signing up or in: move the sessions done as a guest into the account."""
-    items = guest_sessions()
-    if not state.me() or not items:
+    items, joins = guest_sessions(), _get("guest.drill", None)
+    if not state.me():
+        return 0
+    if joins:
+        anvil.server.call_s("save_prefs", {"drill": joins})
+        _set("guest.drill", None)
+    if not items:
         return 0
     r = anvil.server.call_s("import_guest_sessions", items)
     _set("guest.sessions", [])

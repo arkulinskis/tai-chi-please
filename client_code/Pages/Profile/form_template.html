@@ -35,11 +35,18 @@
           <div class="ui-stack">
             <div><b>Morning flow length</b>
               <div class="ui-seg pf-seg" role="group" aria-label="Morning flow length">
+                <anvil-component type="Button" name="len3" prop:text="3 min" prop:role='["seg"]'></anvil-component>
                 <anvil-component type="Button" name="len7" prop:text="7 min" prop:role='["seg"]'></anvil-component>
                 <anvil-component type="Button" name="len15" prop:text="15 min" prop:role='["seg"]'></anvil-component>
                 <anvil-component type="Button" name="len25" prop:text="25 min" prop:role='["seg"]'></anvil-component>
               </div>
             </div>
+            <div><b>Mornings a week</b>
+            <div class="ui-seg pf-seg" role="group" aria-label="Mornings a week">
+              <anvil-component type="Button" name="rh3" prop:text="3 a week" prop:role='["seg"]'></anvil-component>
+              <anvil-component type="Button" name="rh5" prop:text="5 a week" prop:role='["seg"]'></anvil-component>
+              <anvil-component type="Button" name="rh7" prop:text="Every day" prop:role='["seg"]'></anvil-component>
+            </div></div>
             <label class="ui-field"><span>Morning time <em>(for the calendar reminder)</em></span>
               <anvil-component type="TextBox" name="time_box" prop:role='["pf-time"]'></anvil-component>
             </label>
@@ -65,6 +72,7 @@
       <div class="ui-card pf-more">
         <div class="pf-links">
           <a href="#journal"><i class="ic ic-calendar"></i>Your journal</a>
+          <button type="button" anvil:name="lifetime_link" anvil:on-dom:click="self.lifetime_click"><i class="ic ic-leaf"></i>Lifetime access</button>
           <a href="#admin" anvil:name="admin_link"><i class="ic ic-shield"></i>Admin</a>
           <button type="button" anvil:on-dom:click="self.feedback_click"><i class="ic ic-chat"></i>Submit feedback</button>
           <button type="button" data-lk-open="overview"><i class="ic ic-lock"></i>Privacy &amp; Terms, and your data</button>

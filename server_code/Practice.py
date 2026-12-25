@@ -14,13 +14,18 @@ import anvil.tables.query as q
 
 from . import common as C
 from . import DemoData
+from . import Lifetime
 
-KINDS = {"morning", "lymph", "qigong", "form", "full24", "move", "custom"}
+KINDS = {"morning", "lymph", "qigong", "form", "full24", "move", "custom", "seated", "brocades", "program"}
+# programs (content: TC.PROGRAMS in tc-moves.js): id -> (mornings, part of lifetime access after morning 1?)
+PROGRAMS = {"first7": (7, False), "chair7": (7, False), "form24": (40, True), "brocades21": (21, True), "steps14": (14, True)}
+DRILL_LINKS, DRILL_FREE = 23, 6  # "What comes next?": the 23 joins of the form; the first two sections are free
 DAY_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 MOVE_RE = re.compile(r"^[a-z0-9-]{2,30}$")
 TIME_RE = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
 PREF_DEFAULTS = {"minutes": 15, "time": "07:00", "voice": True, "bell": True, "wind": False, "music": True,
-                 "mirror": False, "trails": True, "circle": False, "gentle": False}
+                 "mirror": False, "trails": True, "circle": False, "gentle": False, "rhythm": 5,
+                 "programs": {}, "drill": {}}
 
 
 # ---------------------------------------------------------------------------------------------- cleaning
@@ -57,6 +62,34 @@ def clean_moves(value):
         if MOVE_RE.match(m) and m not in out:
             out.append(m)
     return out
+
+
+def clean_program(value):
+    """'form24.3' -> ('form24', 3), or None."""
+    pid, _, day = C.text(value, 20).partition(".")
+    if pid not in PROGRAMS or not day.isdigit() or not 1 <= int(day) <= PROGRAMS[pid][0]:
+        return None
+    return pid, int(day)
+
+
+def tick_programs(user, values):
+    """Mark program mornings as done in the person's prefs. Mornings that need lifetime access are left out unless
+    the person has it (the session itself is always kept in the journal)."""
+    done = [d for d in (clean_program(v) for v in values) if d]
+    if not done:
+        return
+    p = prefs_of(user)
+    progs = {k: list(v) for k, v in (p.get("programs") or {}).items() if k in PROGRAMS}
+    allowed = None
+    for pid, day in done:
+        if PROGRAMS[pid][1] and day > 1:
+            if allowed is None:
+                allowed = Lifetime.unlocked(user)
+            if not allowed:
+                continue
+        progs[pid] = sorted(set(progs.get(pid, [])) | {day})
+    p["programs"] = progs
+    user["prefs"] = p
 
 
 def clean_session(data):
@@ -193,8 +226,10 @@ def log_session(data, today=None):
     if C.rate_limited("log_session", 40, 3600):
         return C.fail("That's a lot of sessions in one hour. Rest a little and try again later.")
     r = app_tables.sessions.add_row(user=me, created=C.now(), source="app", is_demo=False, **fields)
+    if fields["kind"] == "program":
+        tick_programs(me, [data.get("program")])
     stats, progress = stats_of(rows_of(me), _today(today or fields["day"]))
-    return C.ok(session=session_dict(r), stats=stats, progress=progress)
+    return C.ok(session=session_dict(r), stats=stats, progress=progress, prefs=prefs_of(me))
 
 
 @anvil.server.callable(require_user=True)
@@ -241,7 +276,7 @@ def import_guest_sessions(items):
     if not isinstance(items, (list, tuple)):
         return C.fail("Nothing to import.")
     have = {C.iso(r["created"]) for r in rows_of(me)}
-    added = 0
+    added, programs = 0, []
     for it in list(items)[:300]:
         fields, err = clean_session(it)
         if err:
@@ -260,6 +295,9 @@ def import_guest_sessions(items):
         have.add(C.iso(created))
         app_tables.sessions.add_row(user=me, created=created, source="guest", is_demo=False, **fields)
         added += 1
+        if fields["kind"] == "program":
+            programs.append(it.get("program"))
+    tick_programs(me, programs)
     return C.ok(added=added)
 
 
@@ -273,15 +311,28 @@ def save_prefs(prefs):
         try:
             m = int(prefs["minutes"])
         except (TypeError, ValueError):
-            return C.fail("Pick 7, 15 or 25 minutes.")
-        if m not in (7, 15, 25):
-            return C.fail("Pick 7, 15 or 25 minutes.")
+            return C.fail("Pick 3, 7, 15 or 25 minutes.")
+        if m not in (3, 7, 15, 25):
+            return C.fail("Pick 3, 7, 15 or 25 minutes.")
         p["minutes"] = m
     if "time" in prefs:
         t = C.text(prefs["time"], 5)
         if not TIME_RE.match(t):
             return C.fail("Give the time as HH:MM.")
         p["time"] = t
+    if "rhythm" in prefs:
+        if prefs["rhythm"] not in (3, 5, 7):
+            return C.fail("Pick 3, 5 or 7 mornings a week.")
+        p["rhythm"] = int(prefs["rhythm"])
+    if "drill" in prefs:
+        if not isinstance(prefs["drill"], dict):
+            return C.fail("That practice round didn't arrive properly.")
+        top = DRILL_LINKS if Lifetime.unlocked(me) else DRILL_FREE
+        drill = dict(p.get("drill") or {})
+        for k, v in list(prefs["drill"].items())[:DRILL_LINKS]:
+            if str(k).isdigit() and 1 <= int(k) <= top and not isinstance(v, bool) and v in (0, 1, 2, 3):
+                drill[str(int(k))] = int(v)
+        p["drill"] = drill
     for k in ("voice", "bell", "wind", "music", "mirror", "trails", "circle", "gentle"):
         if k in prefs:
             p[k] = bool(prefs[k])

@@ -1,12 +1,13 @@
 from anvil import *
 
 from ._anvil_designer import PracticeTemplate
-from ... import router, state, tc
+from ... import lifetime, router, state, tc
+from ..Program import program_rows
 
 
 class Practice(PracticeTemplate):
-    """#practice, open to everyone: the morning flow (7/15/25 minutes, the length is remembered), the lymph flow,
-    qigong, form practice, the whole 24-step form, build your own (Dialogs/BuildSession), learn first, a thought."""
+    """#practice, open to everyone: the morning flow (3/7/15/25 minutes, the length is remembered), sessions on a
+    chair, the lymph flow, qigong, the Eight Brocades, the programs, the order drill, form practice, the whole 24-step form, build your own (Dialogs/BuildSession), learn first, a thought."""
 
     def __init__(self, args=(), **properties):
         super().__init__(**properties)
@@ -18,8 +19,18 @@ class Practice(PracticeTemplate):
                           "stillness." % (tc.greeting(), nx_name))
         self.guest_note.visible = not state.me()
         n = len(tc.learned(progress))
-        self.form_meta.text = state.plural(n, "move") + " learned" if n else "Start with the first moves"
-        self.learn_meta.text = "%d moves to explore" % len(tc.moves())
+        lock = lifetime.badge()
+        self.ways.items = [
+            {"href": "#session/seated/10", "seal": "坐", "name": "On a chair", "line": "The whole practice sitting down, arms, waist and light feet", "count": "10 min"},
+            {"href": "#session/seated/5", "seal": "歇", "name": "Five minutes at the desk", "line": "Shoulders, waist and cloud hands without standing up", "count": "5 min"},
+            {"href": "#session/lymph", "seal": "淋", "name": "Lymph flow", "line": "The full self-massage, neck to legs, with deep breathing", "count": "9 min"},
+            {"href": "#session/qigong", "seal": "气", "name": "Morning qigong", "line": "Five of the Eight Brocades, framed by standing practice", "count": "8 min"},
+            {"href": "#session/brocades", "seal": "八", "name": "All Eight Brocades", "line": "The complete set in its traditional order", "count": "12 min", "badge": lock},
+            {"href": "#session/form", "seal": "拳", "name": "Form practice", "line": state.plural(n, "move") + " learned, plus the one you are learning" if n else "Only tai chi, starting with the first moves", "count": "10 min"},
+            {"href": "#session/full24", "seal": "廿", "name": "The whole 24-step form", "line": "Start to finish, for when you know it", "count": "10 min"},
+            {"href": "#recall", "seal": "记", "name": "What comes next?", "line": "Remember the order of the form, join by join", "count": "3 min"},
+            {"href": "#learn", "seal": "学", "name": "Learn a move first", "line": "Any move from every angle, slowly", "count": "%d moves" % len(tc.moves())}]
+        self.programs.items = program_rows()
         self.thought.text, self.thought_by.text = tc.thought()
         self.stage.move = nx or "clouds"
         self.stage.label = "The teacher demonstrating " + nx_name
@@ -27,7 +38,7 @@ class Practice(PracticeTemplate):
         self._show_len()
 
     def _show_len(self):
-        for m, b in ((7, self.len7), (15, self.len15), (25, self.len25)):
+        for m, b in ((3, self.len3), (7, self.len7), (15, self.len15), (25, self.len25)):
             b.role = ["seg", "on"] if m == self._len else ["seg"]
             state.set_control_attr(b, "aria-pressed", "true" if m == self._len else "false")
         state.set_attr(self.begin_link, "href", router.href("session", "morning", self._len))
@@ -36,6 +47,10 @@ class Practice(PracticeTemplate):
         self._len = m
         self._show_len()
         tc.set_prefs({"minutes": m})
+
+    @handle("len3", "click")
+    def len3_click(self, **event_args):
+        self._pick(3)
 
     @handle("len7", "click")
     def len7_click(self, **event_args):

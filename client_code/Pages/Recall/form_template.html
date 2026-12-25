@@ -1,0 +1,44 @@
+<anvil-form layout="Tai_Chi_Please.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap rc">
+      <div anvil:name="chooser">
+        <div class="rc-head">
+          <h1>What comes next?</h1>
+          <p class="muted measure">You know the moves, and then the order slips away. The teacher shows a step, you choose the one that follows, and it flows on while you read what in the body joins the two.</p>
+        </div>
+        <div class="rc-chain" anvil:dom-node="chain"></div>
+        <anvil-component type="Label" name="chain_note" prop:role='["fine-print"]'></anvil-component>
+        <div class="row-list"><anvil-component type="RepeatingPanel" name="sections" prop:item_template="Tai_Chi_Please.Items.LinkRow" prop:role='["contents"]'></anvil-component></div>
+      </div>
+
+      <div class="rc-round" anvil:name="round">
+        <div class="tc-stage tc-open rc-stage">
+          <anvil-component type="Tai_Chi_Please.Components.Stage" name="stage" prop:seed="17" prop:label="The teacher performing the current step"></anvil-component>
+          <div class="rc-cap nd-glass"><anvil-component type="Label" name="cap_n" prop:role='["cap-n"]'></anvil-component>
+            <span><anvil-component type="Label" name="cap_name" prop:role='["cap-name"]'></anvil-component><anvil-component type="Label" name="cap_zh" prop:role='["cap-zh"]'></anvil-component></span></div>
+        </div>
+        <div class="rc-ask">
+          <div class="ui-row between"><a class="ui-btn ghost sm" href="#recall"><i class="ic ic-back"></i>Sections</a><anvil-component type="Label" name="count" prop:role='["fine-print"]'></anvil-component></div>
+          <anvil-component type="Label" name="question" prop:text="What comes next?" prop:role='["rc-q"]'></anvil-component>
+          <div class="rc-choices"><anvil-component type="RepeatingPanel" name="choices" prop:item_template="Tai_Chi_Please.Items.RecallChoice" prop:role='["contents"]'></anvil-component></div>
+          <anvil-component type="Label" name="feedback" prop:visible="false" prop:role='["rc-cue"]'></anvil-component>
+          <anvil-component type="Button" name="go_button" prop:text="Next join" prop:visible="false" prop:role='["btn", "btn-primary", "ic-arrow"]'></anvil-component>
+          <p class="small muted rc-keys">Keys 1, 2 and 3 choose, Enter goes on. Drag the teacher to look around.</p>
+        </div>
+        <div class="rc-chain" anvil:dom-node="round_chain"></div>
+      </div>
+
+      <div class="rc-finish" anvil:name="finish">
+        <anvil-component type="Label" name="f_title" prop:role='["page-title"]'></anvil-component>
+        <anvil-component type="Label" name="f_line" prop:role='["muted", "measure"]'></anvil-component>
+        <div class="rc-chain" anvil:dom-node="f_chain"></div>
+        <div class="row-list"><anvil-component type="RepeatingPanel" name="f_missed" prop:item_template="Tai_Chi_Please.Items.JoinRow" prop:role='["contents"]'></anvil-component></div>
+        <div class="ui-row">
+          <a class="ui-btn primary" href="#session/custom" anvil:name="f_practise"><i class="ic ic-play"></i>Practise these standing up</a>
+          <anvil-component type="Button" name="again_button" prop:text="Same section again" prop:role='["btn", "ic-refresh"]'></anvil-component>
+          <a class="ui-btn ghost" href="#recall">Other sections</a>
+        </div>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

@@ -85,7 +85,14 @@
           form: m.form || null, both: !!m.both, secs: m.secs, loop: Math.round(TC.moveLength(m.id)), gentle_tip: m.gentleTip || '' };
       }),
       cats: TC.CATS, stages: TC.STAGES, path: TC.PATH, form24: TC.FORM24, kinds: TC.KINDS, feels: TC.FEELS, learned_at: TC.LEARNED_AT,
-      gentle_chair: TC.GENTLE_CHAIR
+      gentle_chair: TC.GENTLE_CHAIR, links: TC.LINKS, link_sets: TC.LINK_SETS,
+      programs: TC.PROGRAMS.map(function (p) {
+        return { id: p.id, name: p.name, zh: p.zh, icon: p.icon, line: p.line, free: !!p.free, days: p.days.map(function (d, i) {
+          var S = TC.compose('program', p.id + '.' + (i + 1), {}, {}), top = S.steps[0];
+          S.steps.forEach(function (s) { if (s.label === 'new' || (top.label !== 'new' && s.secs >= top.secs)) top = s; });  // the move the morning is about
+          return { t: d.t, why: d.why, minutes: Math.max(1, Math.round(S.secs / 60)), show: top.id, seated: !!top.seated, moves: S.steps.map(function (s) { return TC.MOVE[s.id].name; }) };
+        }) };
+      })
     });
   };
 
@@ -214,6 +221,19 @@
     return api;
   };
 
+  /* ---------------------------------------------------------------- the form as one stalk of bamboo: 24 steps, 23 joins */
+  /* strengths: {'1': 0..3}, join i ties step i to step i + 1. opts: {at: step being shown, from, to} */
+  TC.chain = function (host, strengths, opts) {
+    opts = opts || {};
+    var st = strengths || {}, out = '', firm = 0, i;
+    for (i = 1; i <= 24; i++) {
+      var on = !opts.from || (i >= opts.from && i <= opts.to + 1);
+      out += '<i class="n' + (i === opts.at ? ' at' : '') + (on ? '' : ' off') + '">' + i + '</i>';
+      if (i < 24) { var s = Math.max(0, Math.min(3, +st[i] || 0)); if (s >= 2) firm++; out += '<b class="s' + s + (!opts.from || (i >= opts.from && i <= opts.to) ? '' : ' off') + '"></b>'; }
+    }
+    host.innerHTML = '<div class="ch" role="img" aria-label="' + firm + ' of 23 joins of the form remembered">' + out + '</div>';
+  };
+
   TC.onSpace = function (fn) {
     function h(e) {
       if (e.key !== ' ' || e.repeat) return;
@@ -250,10 +270,11 @@
 
     fig = TC.mountStage(nodes.stage, { seed: 11, trails: prefs.trails, mirror: prefs.mirror, gentle: prefs.gentle, onKey: onKey, label: 'Your teacher, showing the current movement',
       extra: '<div class="ss-orb" data-orb hidden><i></i><span>Breathe</span></div><div class="ss-cap" data-cap></div><span class="ss-side-badge" data-sideb></span><span class="ss-mclock" data-mclock hidden></span>' });
-    fig.setKeys(TC.moveKeys('wuji')).play();
+    fig.setKeys(TC.moveKeys(sitting() ? 's-arrive' : 'wuji')).play();
 
     function step() { return S.steps[idx]; }
-    function move() { return TC.MOVE[step().id]; }
+    function move() { return TC.moveFor(step()); }
+    function sitting() { return !!S.steps[0].seated; }
     function practised() { return done.reduce(function (s, x) { return s + (x || 0); }, 0); }
     function left() { var t = 0; for (var i = idx; i < S.steps.length; i++) t += S.steps[i].secs - (i === idx ? el : 0); return t; }
 
@@ -280,8 +301,8 @@
         (m.zh ? '<div class="ss-zh"><span class="zh">' + esc(m.zh) + '</span>' + esc(m.py) + '</div>' : '') +
         '<ol class="ss-steps" data-steps>' + m.steps.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>' +
         (m.tip ? '<div class="ss-tip">' + UI.icon('leaf') + '<span>' + esc(m.tip) + '</span></div>' : '') +
-        (prefs.gentle && m.gentleTip ? '<div class="ss-tip ss-gentle">' + UI.icon('chair') + '<span>' + esc(m.gentleTip) + '</span></div>' : '') +
-        (m.cat === 'form' ? '<div class="ss-feet"><div class="ss-feet-h">' + UI.icon('feet') + '<span>Feet first</span></div><div data-feet></div></div>' : '') +
+        (prefs.gentle && m.gentleTip && !s.seated ? '<div class="ss-tip ss-gentle">' + UI.icon('chair') + '<span>' + esc(m.gentleTip) + '</span></div>' : '') +
+        (m.cat === 'form' && !s.seated ? '<div class="ss-feet"><div class="ss-feet-h">' + UI.icon('feet') + '<span>Feet first</span></div><div data-feet></div></div>' : '') +
         '<div class="ss-clock"><b data-clock>' + TC.mmss(s.secs) + '</b><span data-next-up>' + (n ? 'Next: ' + esc(n.label && n.label !== 'new' ? n.label : TC.MOVE[n.id].name) : 'Last step') + '</span></div>';
       $('[data-cap]').textContent = m.about || '';
       if (feet) { feet.stop(); feet = null; }
@@ -293,6 +314,7 @@
       idx = Math.max(0, Math.min(S.steps.length - 1, i));
       el = 0; segBreath = ''; segUntil = 0;
       var s = step(), m = move();
+      if (fig.seated() !== !!s.seated) fig.seated(!!s.seated);
       fig.setKeys(TC.moveKeys(s.id)); fig.time(s.offset || 0); fig.speed(speed);
       if (playing) fig.play(); else fig.pause();
       drawBar(); drawStep();
@@ -303,11 +325,11 @@
       TC.voice.stop();
       vo = { said: { 0: true }, lastS: -1, mir: false, side: false, tip: !m.tip, rounds: 0 };
       if (prefs.voice) {
-        if (first) TC.voice.say(TC.CUES.welcome);
+        if (first) TC.voice.say(sitting() ? TC.CUES.welcomeSeat : TC.CUES.welcome);
         if (idx === S.steps.length - 1 && S.steps.length > 2) TC.voice.say(TC.CUES.last);
         TC.voice.say(TC.introLine(m));
         var nx = S.steps[idx + 1];
-        if (nx) TC.voice.preload([TC.introLine(TC.MOVE[nx.id])].concat(TC.MOVE[nx.id].steps.slice(1)));
+        if (nx) TC.voice.preload([TC.introLine(TC.moveFor(nx))].concat(TC.moveFor(nx).steps.slice(1)));
       }
     }
     function voiceKey(key) {
@@ -407,7 +429,8 @@
       if (phase === 'done') return;
       phase = 'done'; playing = false; stopAll();
       if (prefs.voice && practised() >= 30) setTimeout(function () { if (!destroyed) TC.voice.say(TC.CUES.closing); }, 900);
-      fig.setKeys(TC.moveKeys('closing')); fig.time(9); fig.pause();
+      if (sitting()) fig.setKeys(TC.moveKeys('s-arrive')); else { fig.setKeys(TC.moveKeys('closing')); fig.time(9); }
+      fig.pause();
       if (prefs.bell) { TC.bell(.16); setTimeout(function () { if (!destroyed) TC.bell(.1); }, 1600); }
       call('done', JSON.stringify({ data: sessionData(), practised: practised() }));
     }
@@ -443,7 +466,7 @@
 
     drawBar();
     nodes.left.textContent = 'About ' + Math.max(1, Math.round(S.secs / 60)) + ' min · ' + UI.plural(S.steps.length, 'step');
-    if (prefs.voice) { var m0 = TC.MOVE[S.steps[0].id]; TC.voice.preload([TC.CUES.welcome, TC.introLine(m0)].concat(m0.steps.slice(1))); }
+    if (prefs.voice) { var m0 = TC.moveFor(S.steps[0]); TC.voice.preload([sitting() ? TC.CUES.welcomeSeat : TC.CUES.welcome, TC.introLine(m0)].concat(m0.steps.slice(1))); }
 
     var api = {
       begin: begin,

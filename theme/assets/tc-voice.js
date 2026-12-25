@@ -10,6 +10,7 @@
 
   TC.CUES = {
     welcome: 'Good morning. Stand tall, soften your knees, and let your breathing slow down.',
+    welcomeSeat: 'Good morning. Sit tall, let your shoulders soften, and let your breathing slow down.',
     on: 'Spoken guidance is on. I will talk you through each move.',
     side: 'Now the same on the other side.',
     last: 'And now, the last move.',
@@ -22,6 +23,12 @@
   TC.voiceLines = function () {
     var out = Object.keys(TC.CUES).map(function (k) { return TC.CUES[k]; });
     TC.MOVES.forEach(function (m) {
+      out.push(TC.introLine(m));
+      m.steps.slice(1).forEach(function (s) { out.push(s); });
+      if (m.tip) out.push(m.tip);
+    });
+    TC.SEATED_IDS.forEach(function (id) {
+      var m = TC.moveFor({ id: id, seated: true });
       out.push(TC.introLine(m));
       m.steps.slice(1).forEach(function (s) { out.push(s); });
       if (m.tip) out.push(m.tip);

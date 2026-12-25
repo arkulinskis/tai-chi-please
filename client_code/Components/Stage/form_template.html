@@ -10,6 +10,9 @@ properties:
   - {name: still, type: boolean, default_value: false, description: "A still picture (the most telling moment) instead of the animation"}
   - {name: yaw, type: number, default_value: 28, description: "Camera angle around the teacher, in degrees"}
   - {name: gentle, type: boolean, default_value: false, description: "Gentle mode: higher stances, lower kicks (TC.gentlePose)"}
+  - {name: seated, type: boolean, default_value: false, description: "The teacher does the move on a chair (TC.seatPose)"}
+  - {name: shift, type: number, default_value: 0, description: "0 to 0.4: moves the teacher to the right on wide boxes, leaving room for text"}
+  - {name: zoom, type: number, default_value: 1, description: "Camera distance, 1 = the default, less is closer"}
 toolbox_item:
   title: Stage
   group: Tai Chi Please

@@ -3,7 +3,8 @@ from anvil.js import window
 
 from ._anvil_designer import StageTemplate
 
-DEFAULTS = {"move": "", "seed": 7, "sun_x": 0, "label": "", "trails": True, "mirror": False, "still": False, "yaw": 28, "gentle": False}
+DEFAULTS = {"move": "", "seed": 7, "sun_x": 0, "label": "", "trails": True, "mirror": False, "still": False, "yaw": 28, "gentle": False,
+            "seated": False, "shift": 0, "zoom": 1}
 
 
 class Stage(StageTemplate):
@@ -21,6 +22,7 @@ class Stage(StageTemplate):
         opts = {"seed": o["seed"] or 7, "trails": bool(o["trails"]) and not o["still"], "mirror": bool(o["mirror"]),
                 "label": o["label"] or "A tai chi teacher among bamboo", "yaw": o["yaw"], "move": o["move"] or None,
                 "still": bool(o["still"]), "gentle": bool(o["gentle"])}
+        opts["seated"], opts["shift"], opts["zoom"] = bool(o["seated"]), o["shift"] or 0, o["zoom"] or 1
         if o["sun_x"]:
             opts["sunX"] = o["sun_x"]
         if self.on_key:
@@ -48,12 +50,20 @@ class Stage(StageTemplate):
             elif play:
                 self.fig.play()
 
+    def view(self, yaw, pitch=11):
+        """Look from another side: 0 front, 28 three-quarter, 90 side, 180 back."""
+        self._o["yaw"] = yaw
+        if self.fig is not None:
+            self.fig.view(yaw, pitch)
+
     def _set(self, name, value):
         self._o[name] = value
         if name == "move" and value and self.fig is not None:
             self.set_move(value)
         if name == "gentle" and self.fig is not None:
             self.fig.gentle(bool(value))
+        if name == "seated" and self.fig is not None:
+            self.fig.seated(bool(value))
 
     @property
     def move(self):
@@ -118,6 +128,30 @@ class Stage(StageTemplate):
     @gentle.setter
     def gentle(self, v):
         self._set("gentle", bool(v))
+
+    @property
+    def seated(self):
+        return self._o["seated"]
+
+    @seated.setter
+    def seated(self, v):
+        self._set("seated", bool(v))
+
+    @property
+    def shift(self):
+        return self._o["shift"]
+
+    @shift.setter
+    def shift(self, v):
+        self._set("shift", v)
+
+    @property
+    def zoom(self):
+        return self._o["zoom"]
+
+    @zoom.setter
+    def zoom(self, v):
+        self._set("zoom", v)
 
     @property
     def yaw(self):

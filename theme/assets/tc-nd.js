@@ -86,9 +86,9 @@
 
   var SLEEVE = [[-.12, .2], [-.1, 3.4], [-.04, 5.9], [.06, 7], [.22, 7], [.42, 6.5], [.62, 6.1], [.8, 5.8], [1, 5.6], [1.2, 5.5], [1.42, 5.5], [1.62, 5.7], [1.8, 6], [1.9, 6.1], [1.905, 5.2], [1.86, 4.6]];
   var CUFF = [[1.76, 6.05], [1.77, 6.5], [1.84, 6.6], [1.925, 6.6], [1.93, 5.4], [1.88, 4.8]];
-  var TROUSER = [[-.1, 5], [0, 7.8], [.14, 8.7], [.34, 8.9], [.55, 8.6], [.78, 8.1], [1, 7.9], [1.2, 7.8], [1.42, 7.9], [1.62, 7.7], [1.8, 7.2], [1.9, 6.2], [1.95, 4.8], [1.97, 4.3]];
+  var TROUSER = [[-.1, 5], [0, 6.6], [.14, 7.5], [.34, 8.5], [.55, 8.6], [.78, 8.1], [1, 7.9], [1.2, 7.8], [1.42, 7.9], [1.62, 7.7], [1.8, 7.2], [1.9, 6.2], [1.95, 4.8], [1.97, 4.3]];
   /* the jacket, from the hem to the collar: [height above the pelvis, half width, half depth] */
-  var JACKET = [[-16, 16.4, 9.6], [-16.4, 18.4, 11.4], [-11, 18, 11.4], [-4, 16.6, 10.8], [3, 14.4, 9.9], [9, 13, 9.3], [15, 12.8, 9.3], [23, 13.4, 9.8], [32, 14.8, 10.2], [40, 15.9, 9.8], [45, 16, 9], [48.5, 14, 8], [51, 10.4, 7], [53, 7, 6], [54.5, 5.6, 5.4]];
+  var JACKET = [[-17, 18.6, 11], [-17.4, 21, 13.2], [-11, 20.6, 12.8], [-4, 18.4, 11.4], [3, 14.4, 9.9], [9, 13, 9.3], [15, 12.8, 9.3], [23, 13.4, 9.8], [32, 14.8, 10.2], [40, 15.9, 9.8], [45, 16, 9], [48.5, 14, 8], [51, 10.4, 7], [53, 7, 6], [54.5, 5.6, 5.4]];
 
   TC.teach3d = function (host, fig, opts) {
     opts = opts || {};
@@ -272,11 +272,11 @@
         var up = norm(sub(J.chest, J.pel)), latH = norm(sub(J.lhp, J.rhp)), latC = norm([J.lsh[0] - J.rsh[0], J.lsh[1] - J.rsh[1], J.lsh[2] - J.rsh[2]]);
         var fwdC = norm(cross(latC, up));
         // the thighs push the front of the jacket forward and shorten it (deep stances, sitting)
-        var fw = norm(cross(latH, up)), thigh = Math.max(dot(norm(sub(J.lkn, J.lhp)), fw), dot(norm(sub(J.rkn, J.rhp)), fw), 0), f = ss(.25, 1, thigh), br = Math.sin(t * 1.35) * .22;
+        var fw = norm(cross(latH, up)), thigh = Math.max(dot(norm(sub(J.lkn, J.lhp)), fw), dot(norm(sub(J.rkn, J.rhp)), fw), 0), f = ss(.25, 1, thigh), g = ss(.02, .55, thigh), br = Math.sin(t * 1.35) * .22;
         function at(hh) { var u = ss(4, 42, hh), lat = norm(lerp(latH, latC, u)), fd = norm(cross(lat, up)); return [add(J.pel, up, hh), norm(cross(up, fd)), fd]; }
         JACKET.forEach(function (r, n) {
           var hh = r[0] < 0 ? r[0] * (1 - .72 * f) : r[0], a = at(hh), low = ss(4, -12, r[0]);
-          jacket.ring(n, a[0], a[1], a[2], r[1] + (r[0] > 20 && r[0] < 46 ? br : 0), r[2] + low * f * 4.5 + (r[0] > 20 && r[0] < 46 ? br * 1.4 : 0), r[2]);
+          jacket.ring(n, a[0], a[1], a[2], r[1] + (r[0] > 20 && r[0] < 46 ? br : 0), r[2] + low * (g * 3.4 + f * 3.4) + (r[0] > 20 && r[0] < 46 ? br * 1.4 : 0), r[2]);
         });
         jacket.done();
         [[6.9, 12.6, 9.2], [7, 14, 10.2], [9.2, 13.7, 10], [11.4, 13.5, 9.9], [11.5, 12.5, 9.2]].forEach(function (r, n) { var a = at(r[0]); sash.ring(n, a[0], a[1], a[2], r[1], r[2]); }); sash.done();

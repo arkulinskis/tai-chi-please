@@ -402,15 +402,15 @@ native_deps:
     <!-- Prepsto feedback panel: every "Submit feedback" link and button opens it (it is the only feedback channel). No floating button, no cookies, nothing loads until it is opened. Codes: APP_MAKER/prepsto-links.json -->
     <script src="https://prepsto.com/_/theme/widget.js" data-prepsto="dudgtyt" data-button="false" data-label="Submit feedback" async></script>
     <link rel="stylesheet" href="_/theme/icons.css?v=dc88ccca5a">
-    <link rel="stylesheet" href="_/theme/app.css?v=1a0745e381">
+    <link rel="stylesheet" href="_/theme/app.css?v=be7786f721">
     <script src="_/theme/app-kit.js?v=2e791f7fb0"></script>
     <script src="_/theme/ark-music.js?v=4ee0f1e082"></script>
-    <script src="_/theme/tc-figure.js?v=734854d285"></script>
-    <script src="_/theme/tc-moves.js?v=3f4d99849d"></script>
-    <script src="_/theme/tc-state.js?v=779b8f4c95"></script>
-    <script src="_/theme/tc-voice.js?v=1ce4617939"></script>
-    <script src="_/theme/tc-ui.js?v=80b188df5c"></script>
-    <script defer src="_/theme/tc-nd.js?v=9c847275c3"></script>
+    <script src="_/theme/tc-figure.js?v=cc9deccd7d"></script>
+    <script src="_/theme/tc-moves.js?v=2e3af9b073"></script>
+    <script src="_/theme/tc-state.js?v=eb8a4f73b0"></script>
+    <script src="_/theme/tc-voice.js?v=9d1aee5582"></script>
+    <script src="_/theme/tc-ui.js?v=d6a3fdf7bd"></script>
+    <script defer src="_/theme/tc-nd.js?v=ec002d46d0"></script>
 package_name: Tai_Chi_Please
 runtime_options:
   client_version: '3'

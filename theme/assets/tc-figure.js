@@ -268,6 +268,20 @@
     var trails = { l: [], r: [] }, showTrails = opts.trails !== false, mirror = !!opts.mirror, onKey = opts.onKey, lastSeg = -1;
     var gentle = !!opts.gentle;
     var seated = !!opts.seated, lite = false;
+    /* from one move into the next: the first second glides from the pose on show, a foot lifts if it has to travel */
+    var glide = null, GLIDE = 1.1;
+    function flow(p, dt) {
+      if (!glide) return p;
+      glide.u = Math.min(1, glide.u + dt * speed / GLIDE);
+      if (glide.u >= 1 || glide.chair !== onChair()) { glide = null; return p; }
+      var a = glide.from, s = smooth(glide.u), o = clone(p);
+      KEYS.forEach(function (k) { o[k] = a[k] + (p[k] - a[k]) * s; });
+      ['lh', 'rh', 'lf', 'rf'].forEach(function (k) { o[k] = p[k].map(function (n, j) { return a[k][j] + (n - a[k][j]) * s; }); });
+      ['lf', 'rf'].forEach(function (k) {
+        if (Math.abs(a[k][0] - p[k][0]) + Math.abs(a[k][1] - p[k][1]) > 5) o[k][2] = Math.max(o[k][2], 5 * Math.sin(Math.PI * glide.u));
+      });
+      return o;
+    }
     function onChair() { return seated || !!(keys && keys.chair); }
     function shown(p) { return seated && !(keys && keys.chair) ? TC.seatPose(p) : gentle && !onChair() ? TC.gentlePose(p) : p; }
     var still = opts.pose ? merge(BASE, opts.pose) : merge(BASE, {});
@@ -290,8 +304,8 @@
       return [W / 2 + x, H * .9 - q[1] * scale, q[2]];
     }
     function f1(n) { return Math.round(n * 10) / 10; }
-    function draw(pose) {
-      pose = shown(pose);
+    function draw(pose, dt) {
+      pose = flow(shown(pose), dt || 0);
       self.shownPose = pose;
       var J = skeleton(pose), P = {};
       // the camera follows the figure a little, so travelling moves stay in frame
@@ -394,7 +408,7 @@
         if (onKey && sm.idx !== lastSeg) { lastSeg = sm.idx; onKey(sm.key, sm); }
         self.state = sm;
       }
-      draw(pose);
+      draw(pose, playing ? dt : 0);
       if (playing || dragging) raf = requestAnimationFrame(frame);
     }
     function kick() { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } }
@@ -427,7 +441,10 @@
     this.seated = function (v) { if (v != null) { seated = !!v; trails = { l: [], r: [] }; kick(); } return seated; };
     this.lite = function (v) { if (v != null && !!v !== lite) { lite = !!v; if (lite) svg.innerHTML = ''; kick(); } return lite; };
     this.poseNow = function () { self.shownPose = shown(keys ? TC.sample(keys, t).pose : still); self.J = skeleton(self.shownPose); return self.J; };
-    this.setKeys = function (k, keepTime) { keys = k; self.moveId = k && k.moveId || ''; if (!keepTime) t = 0; lastSeg = -1; trails = { l: [], r: [] }; kick(); return self; };
+    this.setKeys = function (k, keepTime) {
+      if (keys && playing && self.shownPose && !keepTime && k !== keys) glide = { from: self.shownPose, u: 0, chair: onChair() };
+      else glide = null;
+      keys = k; self.moveId = k && k.moveId || ''; if (!keepTime) t = 0; lastSeg = -1; trails = { l: [], r: [] }; kick(); return self; };
     this.setPose = function (p) { keys = null; still = merge(BASE, p || {}); kick(); return self; };
     this.play = function () { playing = true; kick(); return self; };
     this.pause = function () { playing = false; return self; };

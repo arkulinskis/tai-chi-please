@@ -3,7 +3,7 @@ from anvil import *
 from ._anvil_designer import BuildSessionTemplate
 from ... import state, tc
 
-CATS = ["warm", "qigong", "lymph", "form", "cool"]
+CATS = ["warm", "qigong", "lymph", "form", "cool", "seated"]
 
 
 class BuildSession(BuildSessionTemplate):

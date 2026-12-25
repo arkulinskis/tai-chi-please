@@ -52,7 +52,7 @@ class Learn(LearnTemplate):
 
     def _moves(self):
         progress = tc.progress()
-        self.cats.items = [{"cat": c, "progress": progress} for c in ["warm", "qigong", "lymph", "form", "cool"]]
+        self.cats.items = [{"cat": c, "progress": progress} for c in ["warm", "qigong", "seated", "lymph", "form", "cool"]]
 
     def _form(self):
         self.form24.items = [{"n": f[0], "name": f[1], "zh": f[2], "id": f[3]} for f in tc.catalog()["form24"]]

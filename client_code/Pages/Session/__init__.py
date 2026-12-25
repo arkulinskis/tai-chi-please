@@ -6,15 +6,15 @@ from anvil import *
 from anvil.js import window
 
 from ._anvil_designer import SessionTemplate
-from ... import router, state, tc
+from ... import lifetime, router, state, tc
 from ...Dialogs.Postcard import Postcard
 
 TOGGLES = ["voice", "bell", "wind", "music", "mirror", "gentle"]
 
 
 class Session(SessionTemplate):
-    """#session/<kind>/<arg>, full screen, for anyone (no account needed). kind: morning/<7|15|25>, lymph, qigong,
-    form, full24, move/<id>, custom/<id,id,...> (TC.compose in tc-moves.js).
+    """#session/<kind>/<arg>, full screen, for anyone (no account needed). kind: morning/<3|7|15|25>, seated/<5|10>, lymph,
+    qigong, brocades, program/<id>.<morning>, form, full24, move/<id>, custom/<id,id,...> (TC.compose in tc-moves.js).
     Intro (Forms: how do you feel, sound settings, what's inside) -> the player (TC.player in tc-ui.js: the teacher,
     steps lighting up, breathing orb, voice + bell, forest sound, music, wake lock, keys) -> done (Forms: grove,
     feeling after, note; saved to the journal, or in this browser for guests)."""
@@ -26,7 +26,13 @@ class Session(SessionTemplate):
         self.prefs = tc.prefs()
         if kind == "morning" and not arg:
             arg = str(self.prefs.get("minutes") or 15)
+        if kind == "program":
+            pid, _, day = arg.partition(".")
+            if tc.program(pid) is None:
+                pid = "first7"
+            arg = "%s.%s" % (pid, day if day.isdigit() else (tc.program_next(pid) or 1))
         self._kind, self._arg = kind, arg
+        self._gate = self._needs()
         self._progress = tc.progress()
         self.S = self._compose()
         self.player = None
@@ -39,6 +45,17 @@ class Session(SessionTemplate):
         S = window.TC.compose(self._kind, self._arg, self._progress, {"gentle": bool(self.prefs.get("gentle"))})
         return json.loads(window.JSON.stringify(S))
 
+    def _needs(self):
+        """What lifetime access has to cover before this session may start ("" = open to everyone)."""
+        if self._kind == "brocades":
+            return "All Eight Brocades"
+        if self._kind == "program":
+            pid, _, day = self._arg.partition(".")
+            p = tc.program(pid)
+            if not p["free"] and int(day) > 1:
+                return p["name"]
+        return ""
+
     # ---------------------------------------------------------------- intro
     def _intro(self):
         S = self.S
@@ -47,13 +64,14 @@ class Session(SessionTemplate):
         state.heading(self.title, 1)
         self.intro_title.text = S["title"]
         state.heading(self.intro_title, 2)
-        line = tc.kind(S["kind"]).get("line") or ""
+        line = S.get("line") or tc.kind(S["kind"]).get("line") or ""
         self.intro_line.text = line
         self.intro_line.visible = bool(line) and S["kind"] not in ("move", "custom")
         self.intro_meta.text = "About %d minutes%s" % (mins, "" if state.me() else " · no account needed")
         for k in TOGGLES:
             getattr(self, "t_" + k).checked = bool(self.prefs.get(k))
-        self.gentle_note.visible = bool(self.prefs.get("gentle"))
+        self.t_gentle.visible = not S["steps"][0].get("seated")
+        self.gentle_note.visible = bool(self.prefs.get("gentle")) and self.t_gentle.visible
         rows, cur = [], None
         for s in S["steps"]:
             c = tc.move(s["id"])["cat"]
@@ -151,6 +169,8 @@ class Session(SessionTemplate):
     def begin_button_click(self, **event_args):
         if self.player is None:
             return
+        if self._gate and not lifetime.gate(self._gate):
+            return
         self.intro.visible = False
         self.intro_ctl.visible = False
         self.player.begin()
@@ -196,6 +216,8 @@ class Session(SessionTemplate):
         """The player finished (or "Save and finish"): log it, then show the done screen."""
         d = json.loads(str(text))
         data, practised = d["data"], d["practised"]
+        if self._kind == "program":
+            data["program"] = self._arg
         self._data, self._practised = data, practised
         if (data.get("minutes") or 0) < 0.5:
             self._show_done(None, True)
@@ -210,6 +232,7 @@ class Session(SessionTemplate):
             if r.get("ok"):
                 self._logged = r["session"]["id"]
                 stats = r["stats"]
+                tc.remember_server_prefs(r.get("prefs"))
             else:
                 window.TC.local.add(window.JSON.parse(json.dumps(data)))
                 state.toast(str(r.get("error") or "That didn't save") + " (kept on this device)", "error")
@@ -232,7 +255,9 @@ class Session(SessionTemplate):
         self.chip_moves.text = state.plural(len(data.get("moves") or []), "move")
         self.streak_chip.visible = bool(stats)
         if stats:
-            self.chip_streak.text = state.plural(stats.get("streak") or 1, "day") + " in a row"
+            r = tc.rhythm(stats.get("days"))
+            self.chip_streak.text = state.plural(max(1, r["week"]), "morning") + " this week"
+        self._program_done(too_short)
         self.grove_card.visible = bool(stats and stats.get("days"))
         if stats and stats.get("days"):
             self.grove.days = stats["days"]
@@ -247,6 +272,17 @@ class Session(SessionTemplate):
         self.more_link.visible = not me
         self.journal_link.visible = bool(me)
         window.scrollTo(0, 0)
+
+    def _program_done(self, too_short):
+        """After a program morning: how far along it is, and the way to the next one."""
+        self.program_box.visible = self._kind == "program" and not too_short
+        if not self.program_box.visible:
+            return
+        pid = self._arg.partition(".")[0]
+        p, nx = tc.program(pid), tc.program_next(pid)
+        self.program_line.text = "%s: %d of %d mornings done." % (p["name"], len(tc.program_done(pid)), len(p["days"]))
+        self.program_next.text = "Next time: " + p["days"][nx - 1]["t"] if nx else "The whole program is yours. Begin again whenever you like."
+        state.set_attr(self.program_box, "href", router.href("program", pid))
 
     @handle("postcard_button", "click")
     def postcard_button_click(self, **event_args):
