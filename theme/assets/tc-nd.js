@@ -358,6 +358,8 @@
           var J = fig.J, C = fig.cam, mir = fig.mirror(), ty = (mir ? -1 : 1) * C.yaw, still = ctx.still;
           if (yaw == null || still) { yaw = ty; pitch = C.pitch; }
           else { var dd = ((ty - yaw + 540) % 360 + 360) % 360 - 180, k = 1 - Math.exp(-dt * (fig.dragging() ? 26 : 4.2)); yaw += dd * k; pitch += (C.pitch - pitch) * k; }
+          /* The picture swaps sides while the camera passes the teacher's side, where the outline is the same either way. */
+          if (fig.auto && fig.auto() && !still) { var gap = Math.abs(((ty - yaw + 540) % 360 + 360) % 360 - 180); if (gap > 1.5) mir = Math.cos(yaw * D) > 0; }
           root.scale.x = mir ? -.01 : .01;
           pose(J, still ? 0 : dt, still ? 0 : t);
           fx += ((mir ? -1 : 1) * J.pel[0] * .008 - fx) * (still ? 1 : 1 - Math.exp(-dt * 2)); fz += (J.pel[2] * .008 - fz) * (still ? 1 : 1 - Math.exp(-dt * 2));

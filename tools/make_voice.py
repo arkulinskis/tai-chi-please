@@ -8,7 +8,7 @@ Run it after changing any move text, step, tip or cue:
     python tools/make_voice.py            # records only new or changed lines, deletes clips no line uses
     python tools/make_voice.py --all      # re-records everything
 Needs: node, and a Python with `pip install kokoro soundfile` (a GPU makes it ~10x faster, the CPU works too).
-To change the voice or speed, edit VOICE/SPEED here and VER in _voice.html (so every file name changes).
+English is af_heart, French ff_siwis. To change a voice or speed, edit VOICES here and VER in tc-voice.js (so every file name changes).
 """
 import json
 import re
@@ -19,8 +19,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent.parent
 ASSETS = HERE / "theme" / "assets"
 VER = "k1"          # must match VER in theme/assets/tc-voice.js
-VOICE = "af_heart"  # Kokoro's warmest English voice
-SPEED = 0.86        # a little slower than conversation: this is tai chi
+# language: (Kokoro language, voice, speed). A little slower than conversation: this is tai chi
+VOICES = {"en": ("a", "af_heart", 0.86), "fr": ("f", "ff_siwis", 0.84)}
 RATE = 24000
 SAY_AS = {"in to ear height": "inward, to the height of your ears"}  # phrases the model misreads, and how to say them
 
@@ -29,8 +29,8 @@ const fs = require('fs'), P = process.argv[1];
 function js(f) { return fs.readFileSync(P + f, 'utf8'); }
 global.window = global; global.UI = { ICONS: {}, icon: () => '', esc: s => s, page() {} };
 global.document = { createElementNS() { return { setAttribute() {}, appendChild() {}, style: {} }; }, createElement() { return { style: {} }; } };
-for (const f of ['tc-figure.js', 'tc-moves.js', 'tc-voice.js']) eval(js(f));
-console.log(JSON.stringify(TC.voiceLines()));
+for (const f of ['tc-figure.js', 'tc-moves.js', 'tc-chair.js', 'tc-fr.js', 'tc-voice.js']) (0, eval)(js(f));
+console.log(JSON.stringify({ en: TC.voiceLines('en'), fr: TC.voiceLines('fr') }));
 """
 
 
@@ -59,7 +59,7 @@ def lines():
     out = subprocess.run(["node", "-e", NODE, str(HERE / "theme" / "assets") + "/"], capture_output=True, text=True, encoding="utf-8")
     if out.returncode:
         sys.exit("Couldn't read the lines from the app:\n" + out.stderr)
-    return json.loads(out.stdout)
+    return json.loads(out.stdout)  # {"en": [...], "fr": [...]}
 
 
 def main():
@@ -68,13 +68,17 @@ def main():
     from kokoro import KPipeline
 
     every = "--all" in sys.argv
-    want = lines()
-    todo = [t for t in want if every or not file_for(t).exists()]
-    print("%d lines, %d to record" % (len(want), len(todo)))
-    if todo:
-        pipe = KPipeline(lang_code="a", repo_id="hexgrad/Kokoro-82M")
+    by_lang = lines()
+    want = [t for ls in by_lang.values() for t in ls]
+    for lang, ls in by_lang.items():
+        todo = [t for t in ls if every or not file_for(t).exists()]
+        print("%s: %d lines, %d to record" % (lang, len(ls), len(todo)), flush=True)
+        if not todo:
+            continue
+        code, voice, speed = VOICES[lang]
+        pipe = KPipeline(lang_code=code, repo_id="hexgrad/Kokoro-82M")
         for n, text in enumerate(todo, 1):
-            parts = [r.audio.numpy() for r in pipe(spoken(text), voice=VOICE, speed=SPEED, split_pattern=r"\n+")]
+            parts = [r.audio.numpy() for r in pipe(spoken(text), voice=voice, speed=speed, split_pattern=r"\n+")]
             a = np.concatenate(parts) if parts else np.zeros(RATE // 4, dtype="float32")
             loud = np.flatnonzero(np.abs(a) > 0.01)  # trim silence, keep a short tail, fade the edges, level the peaks
             if len(loud):

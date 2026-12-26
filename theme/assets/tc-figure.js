@@ -172,11 +172,11 @@
     ['lf', 'rf'].forEach(function (k) {
       var f = [0, 1, 2, 3, 4].map(function (j) { return b[k][j] + (c[k][j] - b[k][j]) * s; });
       var step = Math.abs(c[k][0] - b[k][0]) + Math.abs(c[k][1] - b[k][1]);
-      if (step > 3 && b[k][2] < 3 && c[k][2] < 3) f[2] += Math.min(9, 3 + step * .12) * Math.sin(Math.PI * u);
+      if (step > 3 && b[k][2] < 3 && c[k][2] < 3) f[2] += (keys.chair ? 1.5 : Math.min(9, 3 + step * .12)) * Math.sin(Math.PI * u);
       o[k] = f;
       // while one foot travels, the weight waits over the other
       var on = k === 'lf' ? 'rf' : 'lf';
-      if (step > 3 && Math.abs(c[on][0] - b[on][0]) + Math.abs(c[on][1] - b[on][1]) <= 3 && b[on][2] < 3 && c[on][2] < 3) {
+      if (!keys.chair && step > 3 && Math.abs(c[on][0] - b[on][0]) + Math.abs(c[on][1] - b[on][1]) <= 3 && b[on][2] < 3 && c[on][2] < 3) {
         var w = Math.pow(Math.sin(Math.PI * u), 2) * .7;
         o.px += (b[on][0] * .85 - o.px) * w; o.pz += (b[on][1] + 2 - o.pz) * w;
       }
@@ -292,8 +292,9 @@
     var o = clone(p);
     function c(x, a, b) { return Math.max(a, Math.min(b, x)); }
     o.px = 0; o.pz = 0; o.sink = TC.SEATED.sink; o.wy = c(p.hy + p.wy, -40, 40); o.hy = 0;
-    o.lean = c(p.lean * .5, -4, 12); o.side = c(p.side, -8, 8); o.hdy = c(p.hdy, -60, 60);
-    o.lf = TC.SEATED.lf.slice(); o.rf = TC.SEATED.rf.slice();
+    o.lean = c(p.lean * .5, -4, 12); o.side = c(p.side + p.px * .2, -7, 7); o.hdy = c(p.hdy, -60, 60);
+    // a step becomes a small slide of the foot along the floor: heel first, never lifted off the ground
+    ['lf', 'rf'].forEach(function (k) { var f = TC.SEATED[k].slice(); f[1] += c(p[k][1] * .36, -5, 12); f[4] = p[k][4] || 0; o[k] = f; });
     ['lh', 'rh'].forEach(function (k) {
       var q = o[k], low = Math.max(0, -34 - q[1]), w = Math.min(1, low / 8), s = k === 'lh' ? 1 : -1;
       if (low) { q[1] = Math.max(q[1], -36); q[2] += (Math.max(q[2], 16) + low * .4 - q[2]) * w; q[0] += (s * c(q[0] * s, 6, 17) - q[0]) * w; }
@@ -310,6 +311,15 @@
     var W = 400, H = 300, scale = 1, cx = 0, cz = 0, keys = null, t = 0, speed = 1, playing = false, last = 0, raf = 0;
     var trails = { l: [], r: [] }, showTrails = opts.trails !== false, mirror = !!opts.mirror, onKey = opts.onKey, lastSeg = -1;
     var gentle = !!opts.gentle;
+    /* auto: left is always the learner's left. Facing you the teacher is a mirror image (their left hand moves on the left of
+       the screen); from the side and from behind they stand the way you do. Turning past the side swaps the two in the one
+       place where both pictures are the same outline. */
+    var auto = !!opts.auto;
+    function turned() {
+      if (!auto) return;
+      var y = ((cam.yaw + 180) % 360 + 360) % 360 - 180, face = Math.abs(y) < 90;
+      if (face !== mirror) { mirror = face; if (dragging) { cam.yaw = -y; y0 = cam.yaw; dx0 = lastX; } trails = { l: [], r: [] }; }
+    }
     var seated = !!opts.seated, lite = false;
     /* from one move into the next: the first second glides from the pose on show, a foot lifts if it has to travel */
     var glide = null, GLIDE = 1.1;
@@ -327,6 +337,7 @@
     }
     function onChair() { return seated || !!(keys && keys.chair); }
     function shown(p) { return seated && !(keys && keys.chair) ? TC.seatPose(p) : gentle && !onChair() ? TC.gentlePose(p) : p; }
+    var dragging = false, dx0 = 0, dy0 = 0, y0 = 0, p0 = 0;
     var still = opts.pose ? merge(BASE, opts.pose) : merge(BASE, {});
     svg.setAttribute('class', 'tc-fig');
     svg.setAttribute('role', 'img');
@@ -457,7 +468,7 @@
     function kick() { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } }
 
     // drag to look around
-    var dragging = false, dx0 = 0, dy0 = 0, y0 = 0, p0 = 0;
+    var lastX = 0;
     svg.addEventListener('pointerdown', function (e) {
       dragging = true; dx0 = e.clientX; dy0 = e.clientY; y0 = cam.yaw; p0 = cam.pitch;
       try { svg.setPointerCapture(e.pointerId); } catch (err) {}
@@ -465,7 +476,9 @@
     });
     svg.addEventListener('pointermove', function (e) {
       if (!dragging) return;
+      lastX = e.clientX;
       cam.yaw = y0 - (e.clientX - dx0) * .5 * (mirror ? -1 : 1);
+      turned();
       cam.pitch = Math.max(-5, Math.min(40, p0 + (e.clientY - dy0) * .25));
       if (!playing) draw(keys ? TC.sample(keys, t).pose : still);
     });
@@ -479,6 +492,7 @@
     this.state = null;
     this.cam = cam;            // {yaw, pitch}: what the view buttons and dragging set
     this.trailPts = trails;
+    this.auto = function () { return auto; };
     this.dragging = function () { return dragging; };
     this.chair = onChair;
     this.seated = function (v) { if (v != null) { seated = !!v; trails = { l: [], r: [] }; kick(); } return seated; };
@@ -495,15 +509,15 @@
     this.playing = function () { return playing; };
     this.time = function (v) { if (v != null) { t = v; kick(); } return t; };
     this.speed = function (v) { if (v != null) speed = v; return speed; };
-    this.view = function (yaw, pitch) { if (yaw != null) cam.yaw = yaw; if (pitch != null) cam.pitch = pitch; kick(); return cam; };
-    this.mirror = function (v) { if (v != null) { mirror = !!v; trails = { l: [], r: [] }; kick(); } return mirror; };
+    this.view = function (yaw, pitch) { if (yaw != null) cam.yaw = yaw; if (pitch != null) cam.pitch = pitch; turned(); kick(); return cam; };
+    this.mirror = function (v) { if (v != null && !auto) { mirror = !!v; trails = { l: [], r: [] }; kick(); } return mirror; };
     this.gentle = function (v) { if (v != null) { gentle = !!v; trails = { l: [], r: [] }; kick(); } return gentle; };
     this.trails = function (v) { if (v != null) { showTrails = !!v; trails = { l: [], r: [] }; kick(); } return showTrails; };
     this.redraw = function () { measure(); kick(); };
     this.drawNow = function () { measure(); draw(keys ? TC.sample(keys, t).pose : still); return self.P; };
     this.size = function () { return { w: W, h: H, scale: scale }; };
     this.stop = function () { playing = false; if (raf) cancelAnimationFrame(raf); raf = 0; if (ro) ro.disconnect(); };
-    kick();
+    turned(); kick();
   };
 
   /* ---------------------------------------------------------------- bamboo backdrop */

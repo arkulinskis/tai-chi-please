@@ -9,6 +9,7 @@
   2. node --check on the JavaScript engines in theme/assets.
   3. Asset hashes in anvil.yaml are current (tools/assets.py).
   4. Server tests (tools/testing/test_server.py, strict Anvil mock).
+     Before them: every seated pose and every session, clip and French line (tools/testing/test_poses.js, test_words.js).
   5. The design check (APP_MAKER/tools/design_check.py): printed as a note, never fails the run.
 The CLI: APP_MAKER/vendor/anvil-cli (found automatically), `anvil` on PATH, or ANVIL_CLI=<path>.
 """
@@ -84,6 +85,9 @@ def main():
     step("asset hashes", r.returncode == 0, r.stdout + r.stderr)
     if "updated" in r.stdout:
         print("     (anvil.yaml was updated with new asset hashes: commit it)")
+    for t in ("test_poses.js", "test_words.js"):
+        r = run(["node", str(ROOT / "tools" / "testing" / t)], timeout=600)
+        step(t + ": " + (r.stdout.strip().splitlines() or ["?"])[0], r.returncode == 0, (r.stdout + r.stderr)[-3000:])
     r = run([sys.executable, str(ROOT / "tools" / "testing" / "test_server.py")], timeout=600)
     step("server tests: " + (r.stdout.strip().splitlines() or ["?"])[-1], r.returncode == 0 and "ALL OK" in r.stdout,
          (r.stdout + r.stderr)[-3000:])

@@ -17,8 +17,8 @@ from . import state
 
 KEY = "taichiplease"  # browser storage prefix (UI.config.key), the same as the JavaScript version
 PREF_DEFAULTS = {"minutes": 15, "time": "07:00", "voice": True, "bell": True, "wind": False, "music": True,
-                 "mirror": False, "trails": True, "circle": False, "gentle": False, "rhythm": 5,
-                 "programs": {}, "drill": {}}
+                 "trails": True, "circle": False, "gentle": False, "rhythm": 5,
+                 "programs": {}, "drill": {}, "chair": False, "stand": "face", "lang": "en", "timetable": []}
 _c: dict = {}
 
 
@@ -183,6 +183,25 @@ def set_prefs(part):
 
 
 # ---------------------------------------------------------------- progress
+def log(data):
+    """Keep one practised session: in the account, or on this device for guests (and when saving fails).
+    Returns (session id or None, stats or None)."""
+    if state.me():
+        r: dict = {}
+        try:
+            r = anvil.server.call("log_session", data, today())
+        except Exception as e:
+            r = {"ok": False, "error": str(e)}
+        if r.get("ok"):
+            remember_server_prefs(r.get("prefs"))
+            return r["session"]["id"], r["stats"]
+        window.TC.local.add(window.JSON.parse(json.dumps(data)))
+        state.toast(str(r.get("error") or "That didn't save") + " (kept on this device)", "error")
+        return None, None
+    window.TC.local.add(window.JSON.parse(json.dumps(data)))
+    return None, json.loads(window.TC.guestStats())
+
+
 def local_progress():
     p: dict = {}
     for s in guest_sessions():
@@ -239,6 +258,57 @@ def stage_of(prog):
     if not nx:
         return stages[-1]
     return [s for s in stages if nx in s["moves"]][0]
+
+
+# ---------------------------------------------------------------- language, instructor, sessions
+def t(text):
+    """One line in the language in use (tc-words.js); most texts are translated on the page by themselves."""
+    return str(window.TC.t(text))
+
+
+def lang():
+    return str(window.TC.lang)
+
+
+def set_lang(value):
+    """'en' or 'fr' for the whole app: the open page changes at once, and it is remembered."""
+    value = "fr" if value == "fr" else "en"
+    window.TC.language(value)
+    set_prefs({"lang": value})
+
+
+def compose(kind, arg, prog, chair=False, gentle=False):
+    """One session as a dict (TC.compose in tc-moves.js); chair = the whole session sitting down."""
+    S = window.TC.compose(kind, arg, prog, {"gentle": bool(gentle), "chair": bool(chair)})
+    return json.loads(window.JSON.stringify(S))
+
+
+def reviews():
+    """{'crane' or 'crane+' (the seated form): {name, qualification, day}} for the checks that still hold. A check lapses
+    by itself when the words or the poses of the move change (TC.moveHash)."""
+    if "reviews" not in _c:
+        rows = state.call_quiet("get_move_reviews")
+        if rows is None:
+            return {}
+        _c["reviews"] = {r["key"]: r for r in rows if str(window.TC.moveHash(r["key"].rstrip("+"), r["key"].endswith("+"))) == r["fingerprint"]}
+    return _c["reviews"]
+
+
+def forget_reviews():
+    _c.pop("reviews", None)
+
+
+def review_line(steps):
+    """The honest line about instructors for a list of steps [{id, seated}]. -> (text, all of them checked?)"""
+    keys = sorted({s["id"] + ("+" if s.get("seated") and move(s["id"])["cat"] != "seated" else "") for s in steps})
+    have = [reviews()[k] for k in keys if k in reviews()]
+    if not have:
+        return "Not yet checked by an instructor", False
+    who = "%s, %s, %s" % (have[0]["name"], have[0]["qualification"], day_name(have[0]["day"], True))
+    if len(have) < len(keys):
+        return "%d of %d moves checked by an instructor: %s" % (len(have), len(keys), who), False
+    names = sorted({h["name"] for h in have})
+    return ("Checked by %s" % who if len(names) == 1 else "Every move checked by an instructor: %s" % ", ".join(names)), True
 
 
 # ---------------------------------------------------------------- small helpers

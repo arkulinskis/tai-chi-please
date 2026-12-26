@@ -1,10 +1,12 @@
+import anvil.js
 from anvil import *
+from anvil.js import window
 
 from ._anvil_designer import AdminTemplate
 from ... import state, tc
 from ...Dialogs.LifetimeSales import LifetimeSales
 
-TABS = ["overview", "practice", "feedback", "users", "demo"]
+TABS = ["overview", "practice", "instructor", "feedback", "users", "demo"]
 
 
 class Admin(AdminTemplate):
@@ -15,14 +17,15 @@ class Admin(AdminTemplate):
         super().__init__(**properties)
         self.tab = args[0] if args and args[0] in TABS else "overview"
         self._filter = "new"
-        parts = {"overview": self.overview_part, "practice": self.practice_part, "feedback": self.feedback_part,
+        parts = {"overview": self.overview_part, "practice": self.practice_part, "instructor": self.instructor_part, "feedback": self.feedback_part,
                  "users": self.users_part, "demo": self.demo_part}
-        tabs = {"overview": self.tab_overview, "practice": self.tab_practice, "feedback": self.tab_feedback,
+        tabs = {"overview": self.tab_overview, "practice": self.tab_practice, "instructor": self.tab_instructor, "feedback": self.tab_feedback,
                 "users": self.tab_users, "demo": self.tab_demo}
         for name in TABS:
             parts[name].visible = name == self.tab
             tabs[name].classes["on"] = name == self.tab
         self.feedback_panel.add_event_handler("x-changed", self._feedback_changed)
+        self.i_rows.add_event_handler("x-changed", self._review_removed)
         getattr(self, "_" + self.tab)()
 
     # ---- overview
@@ -51,6 +54,46 @@ class Admin(AdminTemplate):
         self.p_kinds.items = [{"name": tc.kind(k[0]).get("title") or k[0], "n": k[1]} for k in d["kinds"]]
         self.p_days.items = d["per_day"]
         self.p_imports.text = "%s sessions were done before signing up and moved into accounts." % d["guest_imports"]
+
+    # ---- instructor checks (server: Reviews.py)
+    def _instructor(self):
+        tc.forget_reviews()
+        have, live = {r["key"]: r for r in state.call("get_move_reviews")}, tc.reviews()
+        rows = []
+        for m in tc.moves():
+            forms = [""] if m["cat"] == "seated" or window.TC.chairMove(m["id"]) != m["id"] else ["", "+"]
+            for f in forms:
+                key = m["id"] + f
+                r = have.get(key)
+                note = "Not yet checked" if r is None else "%s, %s, %s" % (r["name"], r["qualification"], r["day"])
+                if r is not None and key not in live:
+                    note = "Lapsed: the move changed after " + note
+                rows.append({"key": key, "name": m["name"] + (" (on a chair)" if f else ""), "note": note, "has": r is not None, "ok": key in live,
+                             "fingerprint": str(window.TC.moveHash(m["id"], bool(f)))})
+        self.i_rows.items = rows
+        self.i_count.text = "%d of %d checked" % (len([r for r in rows if r["ok"]]), len(rows))
+        if not self.i_day.text:
+            anvil.js.get_dom_node(self.i_day).setAttribute("type", "date")
+            self.i_day.text = tc.today()
+
+    @handle("i_all", "click")
+    def i_all_click(self, **event_args):
+        rows = self.i_rows.get_components()
+        on = not all(getattr(r, "ticked")() for r in rows)
+        for r in rows:
+            getattr(r, "tick")(on)
+
+    @handle("i_save", "click")
+    def i_save_click(self, **event_args):
+        items = [getattr(r, "mark")() for r in self.i_rows.get_components() if getattr(r, "ticked")()]
+        r = state.call("admin_save_reviews", {"name": self.i_name.text, "qualification": self.i_qual.text, "day": self.i_day.text,
+                                              "consent": bool(self.i_consent.checked), "items": items})
+        if r:
+            state.toast("Recorded for %s" % state.plural(r["count"], "move"), "ok")
+            self._instructor()
+
+    def _review_removed(self, **event_args):
+        self._instructor()
 
     # ---- feedback
     def _feedback(self):

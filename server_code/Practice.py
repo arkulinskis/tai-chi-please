@@ -24,8 +24,10 @@ DAY_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 MOVE_RE = re.compile(r"^[a-z0-9-]{2,30}$")
 TIME_RE = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
 PREF_DEFAULTS = {"minutes": 15, "time": "07:00", "voice": True, "bell": True, "wind": False, "music": True,
-                 "mirror": False, "trails": True, "circle": False, "gentle": False, "rhythm": 5,
-                 "programs": {}, "drill": {}}
+                 "trails": True, "circle": False, "gentle": False, "rhythm": 5, "programs": {}, "drill": {},
+                 "chair": False, "stand": "face", "lang": "en", "timetable": []}
+TIMETABLE_FREE, TIMETABLE_MOST = 1, 28  # slots a week on a residence's big screen: free, with lifetime access
+SLOT_KINDS = {"seated/5", "seated/10", "morning/3", "morning/7", "morning/15", "lymph", "qigong"}
 
 
 # ---------------------------------------------------------------------------------------------- cleaning
@@ -111,6 +113,20 @@ def clean_session(data):
     return {"day": day, "kind": kind, "minutes": minutes, "title": C.text(data.get("title"), 80),
             "moves": clean_moves(data.get("moves")), "feel_before": clean_feel(data.get("feel_before")),
             "feel_after": clean_feel(data.get("feel_after")), "note": C.text(data.get("note"), 1000, multiline=True)}, None
+
+
+def clean_timetable(value):
+    """[{day: 0 = Monday, time, what: 'seated/10'}] sorted, or None when a slot isn't one."""
+    if not isinstance(value, (list, tuple)) or len(value) > TIMETABLE_MOST:
+        return None
+    out = []
+    for s in value:
+        if not isinstance(s, dict) or isinstance(s.get("day"), bool) or s.get("day") not in range(7) or not TIME_RE.match(str(s.get("time") or "")) or s.get("what") not in SLOT_KINDS:
+            return None
+        one = {"day": int(s["day"]), "time": s["time"], "what": s["what"]}
+        if one not in out:
+            out.append(one)
+    return sorted(out, key=lambda x: (x["day"], x["time"]))
 
 
 # ---------------------------------------------------------------------------------------------- reading
@@ -315,6 +331,17 @@ def save_prefs(prefs):
         if m not in (3, 7, 15, 25):
             return C.fail("Pick 3, 7, 15 or 25 minutes.")
         p["minutes"] = m
+    if "timetable" in prefs:
+        slots = clean_timetable(prefs["timetable"])
+        if slots is None:
+            return C.fail("Each time needs a day, an hour and a session.")
+        if len(slots) > max(TIMETABLE_FREE, len(p.get("timetable") or [])) and not Lifetime.unlocked(me):
+            return C.fail("One session a week is free. The whole week is part of lifetime access.")
+        p["timetable"] = slots
+    if "stand" in prefs:
+        p["stand"] = "back" if prefs["stand"] == "back" else "face"
+    if "lang" in prefs:
+        p["lang"] = "fr" if prefs["lang"] == "fr" else "en"
     if "time" in prefs:
         t = C.text(prefs["time"], 5)
         if not TIME_RE.match(t):
@@ -333,7 +360,7 @@ def save_prefs(prefs):
             if str(k).isdigit() and 1 <= int(k) <= top and not isinstance(v, bool) and v in (0, 1, 2, 3):
                 drill[str(int(k))] = int(v)
         p["drill"] = drill
-    for k in ("voice", "bell", "wind", "music", "mirror", "trails", "circle", "gentle"):
+    for k in ("voice", "bell", "wind", "music", "trails", "circle", "gentle", "chair"):
         if k in prefs:
             p[k] = bool(prefs[k])
     me["prefs"] = p

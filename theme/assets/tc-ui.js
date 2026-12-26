@@ -21,11 +21,11 @@
     opts = opts || {};
     el.innerHTML = TC.stage({ seed: opts.seed || 7, sunX: opts.sunX || undefined }) + '<svg></svg>' + (opts.extra || '');
     var f = new TC.Figure(el.querySelector('svg:not(.tc-bg)'), {
-      trails: opts.trails !== false, mirror: !!opts.mirror, gentle: !!opts.gentle, seated: !!opts.seated, onKey: opts.onKey || null, label: opts.label,
+      trails: opts.trails !== false, auto: !opts.still, mirror: !!opts.mirror, gentle: !!opts.gentle, seated: !!opts.seated, onKey: opts.onKey || null, label: opts.label,
       yaw: opts.yaw == null ? undefined : opts.yaw, pitch: opts.pitch == null ? undefined : opts.pitch
     });
     if (opts.move && TC.moveKeys(opts.move)) {
-      f.setKeys(TC.moveKeys(opts.move));
+      f.setKeys(TC.keysFor(opts.move, opts.seated));
       if (opts.still) f.time(TC.heroTime(opts.move)); else f.play();
     }
     if (!opts.still) TC.go3d(el, f, opts);
@@ -259,24 +259,34 @@
   };
 
   /* ---------------------------------------------------------------- the guided session */
-  var VIEWS = [[28, 'three-quarter'], [0, 'front'], [90, 'side'], [180, 'back']];
-  TC.player = function (nodes, S, prefs, hooks) {
+  /* opts (all optional): big = the residence screen (no controls but Stop, slower teacher and voice, never pauses itself);
+     room = practising with family: the clock comes from the room, so every home shows the same second. The page calls
+     api.sync({state: 'wait'|'run'|'pause', pos: seconds into the session, t0: server ms}, server clock minus ours);
+     buttons ask the room (hooks.room(state, pos)) instead of acting alone. */
+  var VIEWS = [[28, 'facing you'], [0, 'from the front'], [90, 'from the side'], [160, 'with their back to you']];
+  TC.player = function (nodes, S, prefs, hooks, opts) {
+    opts = opts || {};
+    var room = null, shift = 0, T = [], BIG = opts.big ? .85 : 1;
+    S.steps.reduce(function (t, s, i) { T[i] = t; return t + s.secs; }, 0);
     var esc = UI.esc, view = nodes.stage.closest('.ss') || document;
-    var fig = null, phase = 'intro', idx = 0, el = 0, playing = false, raf = 0, last = 0, speed = 1, yawI = 0;
+    var fig = null, phase = 'intro', idx = 0, el = 0, playing = false, raf = 0, last = 0, speed = BIG, yawI = prefs.stand === 'back' ? 3 : 0;
     var done = [], stopWind = null, wake = null, startedAt = null, held = false;
     var vo = {}, lastS = -1, segBreath = '', segUntil = 0, orbState = '', destroyed = false, feet = null;
     var $ = function (s) { return view.querySelector(s); };
     function call(name) { var h = hooks && hooks[name]; if (h) { try { h.apply(null, Array.prototype.slice.call(arguments, 1)); } catch (e) { console.error(e); } } }
 
-    fig = TC.mountStage(nodes.stage, { seed: 11, trails: prefs.trails, mirror: prefs.mirror, gentle: prefs.gentle, onKey: onKey, label: 'Your teacher, showing the current movement',
+    fig = TC.mountStage(nodes.stage, { seed: 11, trails: prefs.trails, seated: sitting(), yaw: VIEWS[yawI][0], gentle: prefs.gentle, onKey: onKey, label: 'Your teacher, showing the current movement',
       extra: '<div class="ss-orb" data-orb hidden><i></i><span>Breathe</span></div><div class="ss-cap" data-cap></div><span class="ss-side-badge" data-sideb></span><span class="ss-mclock" data-mclock hidden></span>' });
+    TC.voice.rate = BIG;
     fig.setKeys(TC.moveKeys(sitting() ? 's-arrive' : 'wuji')).play();
 
+    var shownMir = false;
+    function hello() { return (new Date().getHours() < 12 ? 'welcome' : 'hello') + (sitting() ? 'Seat' : ''); }
     function step() { return S.steps[idx]; }
     function move() { return TC.moveFor(step()); }
     function sitting() { return !!S.steps[0].seated; }
     function practised() { return done.reduce(function (s, x) { return s + (x || 0); }, 0); }
-    function left() { var t = 0; for (var i = idx; i < S.steps.length; i++) t += S.steps[i].secs - (i === idx ? el : 0); return t; }
+    function left() { var t = 0; for (var i = idx; i < S.steps.length; i++) t += S.steps[i].secs - (i === idx ? el : 0); return t / speed; }
 
     function drawBar() {
       nodes.bar.innerHTML = S.steps.map(function (s, i) {
@@ -285,12 +295,12 @@
     }
     function drawControls() {
       nodes.ctl.innerHTML = '<div class="grp side"><button type="button" class="ui-btn ghost icon ss-tog' + (prefs.voice ? ' on' : '') + '" data-tog="voice" aria-pressed="' + !!prefs.voice + '" aria-label="Spoken guidance">' + UI.icon(prefs.voice ? 'volume' : 'mute') + '</button>' +
-        '<button type="button" class="ui-btn ghost icon ss-tog' + (prefs.mirror ? ' on' : '') + '" data-tog="mirror" aria-pressed="' + !!prefs.mirror + '" aria-label="Mirror the teacher">' + UI.icon('mirror') + '</button></div>' +
+        (opts.big ? '' : '<button type="button" class="ui-btn ghost icon" data-view aria-label="Turn the teacher">' + UI.icon('rotate') + '</button>') + '</div>' +
         '<div class="grp"><button type="button" class="ui-btn icon" data-prev aria-label="Previous step">' + UI.icon('prev') + '</button>' +
         '<button type="button" class="ui-btn primary icon ss-play" data-play aria-label="' + (playing ? 'Pause' : 'Play') + '">' + UI.icon(playing ? 'pause' : 'play') + '</button>' +
         '<button type="button" class="ui-btn icon" data-next aria-label="Next step">' + UI.icon('next') + '</button></div>' +
-        '<div class="grp side"><button type="button" class="ui-btn ghost icon" data-view aria-label="Change the view">' + UI.icon('rotate') + '</button>' +
-        '<button type="button" class="ui-btn ghost sm" data-speed aria-label="Speed">' + (speed === 1 ? '1×' : speed + '×') + '</button></div>';
+        '<div class="grp side">' + (opts.big || opts.room ? '' : '<button type="button" class="ui-btn ghost sm" data-speed aria-label="Speed">' + (speed === 1 ? '1×' : speed + '×') + '</button>') +
+        '<button type="button" class="ui-btn nd-tc-stop" data-stop>' + UI.icon('stop') + '<span>Stop</span></button></div>';
     }
     function drawStep() {
       var s = step(), m = move(), n = S.steps[idx + 1];
@@ -299,15 +309,16 @@
         (s.label === 'new' ? '<span class="ui-badge brand">' + UI.icon('sparkle') + 'Your new move</span>' : '') + '</div>' +
         '<h2>' + esc(s.label && s.label !== 'new' ? s.label : m.name) + '</h2>' +
         (m.zh ? '<div class="ss-zh"><span class="zh">' + esc(m.zh) + '</span>' + esc(m.py) + '</div>' : '') +
-        '<ol class="ss-steps" data-steps>' + m.steps.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>' +
+        (s.instead ? '<p class="nd-tc-instead">' + esc(TC.lang === 'fr' ? 'Remplace « ' + TC.FR.moves[s.instead].name + ' ». ' : 'Instead of ' + TC.MOVE[s.instead].name + '. ') + esc(TC.why(s.instead)) + '</p>' : '') +
+        '<ol class="ss-steps" data-steps>' + m.steps.map(function (t, j) { return '<li' + (j ? '' : ' class="on"') + '>' + esc(t) + '</li>'; }).join('') + '</ol>' +
         (m.tip ? '<div class="ss-tip">' + UI.icon('leaf') + '<span>' + esc(m.tip) + '</span></div>' : '') +
         (prefs.gentle && m.gentleTip && !s.seated ? '<div class="ss-tip ss-gentle">' + UI.icon('chair') + '<span>' + esc(m.gentleTip) + '</span></div>' : '') +
         (m.cat === 'form' && !s.seated ? '<div class="ss-feet"><div class="ss-feet-h">' + UI.icon('feet') + '<span>Feet first</span></div><div data-feet></div></div>' : '') +
-        '<div class="ss-clock"><b data-clock>' + TC.mmss(s.secs) + '</b><span data-next-up>' + (n ? 'Next: ' + esc(n.label && n.label !== 'new' ? n.label : TC.MOVE[n.id].name) : 'Last step') + '</span></div>';
+        '<div class="ss-clock"><b data-clock>' + TC.mmss(s.secs) + '</b><span data-next-up>' + (n ? (TC.lang === 'fr' ? 'Ensuite : ' : 'Next: ') + esc(n.label && n.label !== 'new' ? n.label : TC.moveFor(n).name) : 'Last step') + '</span></div>';
       $('[data-cap]').textContent = m.about || '';
       if (feet) { feet.stop(); feet = null; }
       var fh = nodes.panel.querySelector('[data-feet]');
-      if (fh) feet = TC.footprints(fh, { fig: fig, move: s.id, mirror: prefs.mirror, compact: true });
+      if (fh) feet = TC.footprints(fh, { fig: fig, move: s.id, compact: true });
       lastS = -1;
     }
     function startStep(i, auto, first) {
@@ -315,7 +326,7 @@
       el = 0; segBreath = ''; segUntil = 0;
       var s = step(), m = move();
       if (fig.seated() !== !!s.seated) fig.seated(!!s.seated);
-      fig.setKeys(TC.moveKeys(s.id)); fig.time(s.offset || 0); fig.speed(speed);
+      fig.setKeys(TC.keysFor(s.id, s.seated)); fig.time(s.offset || 0); fig.speed(speed); shownMir = false;
       if (playing) fig.play(); else fig.pause();
       drawBar(); drawStep();
       $('[data-sideb]').innerHTML = '';
@@ -323,10 +334,10 @@
       /* The voice: the move's name and first step now, each other step the first time the teacher reaches it,
          "other side" once, then the tip, then only an occasional breath cue. Lines queue, so none is lost. */
       TC.voice.stop();
-      vo = { said: { 0: true }, lastS: -1, mir: false, side: false, tip: !m.tip, rounds: 0 };
+      vo = { said: { 0: true }, lastS: -1, mir: false, side: s.side === 2, tip: !m.tip, rounds: 0 };
       if (prefs.voice) {
-        if (first) TC.voice.say(sitting() ? TC.CUES.welcomeSeat : TC.CUES.welcome);
-        if (idx === S.steps.length - 1 && S.steps.length > 2) TC.voice.say(TC.CUES.last);
+        if (first) { TC.voice.say(TC.cue(hello())); TC.voice.say(TC.cue('safety')); }
+        if (idx === S.steps.length - 1 && S.steps.length > 2) TC.voice.say(TC.cue('last'));
         TC.voice.say(TC.introLine(m));
         var nx = S.steps[idx + 1];
         if (nx) TC.voice.preload([TC.introLine(TC.moveFor(nx))].concat(TC.moveFor(nx).steps.slice(1)));
@@ -338,14 +349,15 @@
       if (key.s !== vo.lastS || !!key.mir !== vo.mir) {
         var turned = vo.lastS >= 0 && (key.s < vo.lastS || !!key.mir !== vo.mir);
         if (turned) vo.rounds++;
-        if (key.mir && !vo.side) { vo.side = true; TC.voice.say(TC.CUES.side); }
-        else if (!vo.said[key.s]) { vo.said[key.s] = true; TC.voice.say(m.steps[key.s]); }
+        if (key.mir && !vo.side) { vo.side = true; TC.voice.say(TC.cue('side')); }
+        /* the second side is never read with the first side's left and right */
+        else if (!vo.said[key.s] && (!key.mir || step().side === 2 || TC.sideText(m.steps[key.s], TC.lang) === m.steps[key.s])) { vo.said[key.s] = true; TC.voice.say(m.steps[key.s]); }
         else if (turned && !vo.tip && vo.rounds >= (m.both ? 2 : 1)) { vo.tip = true; TC.voice.say(m.tip); }
         vo.lastS = key.s; vo.mir = !!key.mir;
       }
       var all = m.steps.every(function (x, j) { return vo.said[j]; });
       if (all && vo.tip && (key.b === 'in' || key.b === 'out') && key.d >= 2 && TC.voice.quietFor() > 14000)
-        TC.voice.say(TC.CUES[key.b]);
+        TC.voice.say(TC.cue(key.b));
     }
     function onKey(key) {
       if (phase !== 'run' || !S) return;
@@ -354,8 +366,12 @@
         Array.prototype.forEach.call(list, function (li, j) { li.classList.toggle('on', j === key.s); });
         lastS = key.s;
       }
+      if (!!key.mir !== shownMir && step().side !== 2) {  // the other side: the words change hands too
+        shownMir = !!key.mir;
+        Array.prototype.forEach.call(list, function (li, j) { var t = move().steps[j]; li.textContent = shownMir ? TC.sideText(t, TC.lang) : t; });
+      }
       voiceKey(key);
-      $('[data-sideb]').innerHTML = key.mir ? '<span class="ui-badge brand">Other side</span>' : '';
+      $('[data-sideb]').innerHTML = key.mir && step().side !== 2 ? '<span class="ui-badge brand">Other side</span>' : '';
       segBreath = key.b || '';
       segUntil = performance.now() + key.d / speed * 1000;
       if (segBreath) orb(segBreath, key.d / speed);
@@ -373,6 +389,7 @@
       if (destroyed || phase !== 'run') return;
       var dt = last ? Math.min(.25, (now - last) / 1000) : 0;
       last = now;
+      if (room) { if (!follow()) { raf = requestAnimationFrame(tick); return; } dt = 0; }
       if (playing) {
         el += dt * speed;
         done[idx] = Math.max(done[idx] || 0, Math.min(el, step().secs));
@@ -380,24 +397,40 @@
           var c = (now / 1000) % 9;
           orb(c < 4 ? 'in' : 'out', c < 4 ? 4 - c : 9 - c);
         }
-        if (el >= step().secs) {
+        if (!room && el >= step().secs) {
           if (idx < S.steps.length - 1) startStep(idx + 1, true); else { finish(); return; }
         }
       }
       var s = step(), clock = $('[data-clock]'), bars = nodes.bar.querySelectorAll('i b');
-      if (clock) clock.textContent = TC.mmss(s.secs - el);
+      if (clock) clock.textContent = TC.mmss((s.secs - el) / speed);
       var mc = $('[data-mclock]');
-      if (mc) { mc.hidden = false; mc.textContent = TC.mmss(s.secs - el); }
+      if (mc) { mc.hidden = false; mc.textContent = TC.mmss((s.secs - el) / speed); }
       if (bars[idx]) bars[idx].style.width = Math.min(100, el / s.secs * 100) + '%';
-      nodes.left.textContent = TC.mmss(left()) + ' left';
+      nodes.left.textContent = TC.mmss(left()) + (TC.lang === 'fr' ? ' restantes' : ' left');
       raf = requestAnimationFrame(tick);
     }
+    /* Family: where the room is now. The teacher drifts back into step by moving a hair faster or slower; more than a
+       third of a second out (a tab that slept, a pause) and it jumps. -> false while waiting for the start */
+    function where() { return room.state === 'run' ? room.pos + (Date.now() + shift - room.t0) / 1000 : room.pos; }
+    function follow() {
+      var w = where(), i = 0;
+      if (w < 0) { nodes.left.textContent = (TC.lang === 'fr' ? 'On commence dans ' : 'Starting in ') + Math.ceil(-w); return false; }
+      if (w >= T[T.length - 1] + S.steps[S.steps.length - 1].secs) { el = step().secs; finish(); return false; }
+      while (i < T.length - 1 && w >= T[i + 1]) i++;
+      if (i !== idx || !room.begun) { var one = !room.begun && i === 0 && w < 3; room.begun = true; startStep(i, i === idx + 1, one); }
+      el = w - T[i];
+      var want = (step().offset || 0) + el, off = want - fig.time();
+      if (Math.abs(off) > .33 || !playing) { fig.time(want); fig.speed(1); } else fig.speed(1 + Math.max(-.12, Math.min(.12, off * .8)));
+      return true;
+    }
+    function ask(state, pos) { call('room', state, Math.max(0, pos)); }
     function setPlaying(v) {
       playing = v;
       if (v) { fig.play(); last = 0; if (!raf) raf = requestAnimationFrame(tick); TC.music.resume(); } else { fig.pause(); TC.hush(); TC.music.pause(); }
       var b = nodes.ctl.querySelector('[data-play]');
       if (b) { b.innerHTML = UI.icon(v ? 'pause' : 'play'); b.setAttribute('aria-label', v ? 'Pause' : 'Play'); }
     }
+    function awake() { if (navigator.wakeLock && !document.hidden) navigator.wakeLock.request('screen').then(function (l) { if (destroyed || phase !== 'run') l.release(); else wake = l; }).catch(function () {}); }
     function begin() {
       if (phase !== 'intro') return;
       TC.unlockAudio();
@@ -405,18 +438,35 @@
       $('[data-orb]').hidden = false;
       if (prefs.wind) stopWind = TC.wind();
       if (prefs.music) TC.music.start();
-      if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (l) { wake = l; }).catch(function () {});
+      awake();
       if (prefs.bell) TC.bell(.14);
       playing = true;
       drawControls();
-      startStep(0, false, true);
+      if (!opts.room) startStep(0, false, true); else drawStep();
       last = 0; raf = requestAnimationFrame(tick);
     }
     function sessionData() {
       var moves = [];
       S.steps.forEach(function (s, i) { if ((done[i] || 0) >= s.secs * .5 && moves.indexOf(s.id) < 0) moves.push(s.id); });
-      return { day: TC.today(), kind: S.kind, minutes: Math.round(practised() / 6) / 10, title: S.title, moves: moves,
+      var n = moves.length;  // a seated stand-in also counts as the move it stands for
+      S.steps.forEach(function (s, i) { if (s.instead && (done[i] || 0) >= s.secs * .5 && moves.indexOf(s.instead) < 0) moves.push(s.instead); });
+      return { count: n, day: TC.today(), kind: S.kind, minutes: Math.round(practised() / speed0() / 6) / 10, title: S.title, moves: moves,
         feel_before: prefs.feel_before == null ? null : prefs.feel_before, feel_after: null, note: '', started: startedAt };
+    }
+    function speed0() { return BIG; }
+    /* One tap on Stop (or Esc): everything goes quiet at once, then the page shows the kind end page. */
+    function halt() {
+      if (phase !== 'run') return;
+      phase = 'stopped'; playing = false; stopAll(); fig.pause();
+      if (prefs.voice) TC.voice.say(TC.cue('stopped'));
+      call('stopped', JSON.stringify({ practised: practised() / BIG }));
+    }
+    function goOn() {
+      if (phase !== 'stopped') return;
+      phase = 'run'; TC.hush(); awake();
+      if (prefs.wind) stopWind = TC.wind();
+      if (prefs.music) TC.music.start();
+      playing = true; fig.play(); drawControls(); last = 0; raf = requestAnimationFrame(tick);
     }
     function stopAll() {
       if (raf) cancelAnimationFrame(raf); raf = 0;
@@ -428,50 +478,64 @@
     function finish() {
       if (phase === 'done') return;
       phase = 'done'; playing = false; stopAll();
-      if (prefs.voice && practised() >= 30) setTimeout(function () { if (!destroyed) TC.voice.say(TC.CUES.closing); }, 900);
+      if (prefs.voice && practised() >= 30) setTimeout(function () { if (!destroyed) TC.voice.say(TC.cue(new Date().getHours() < 12 ? 'closing' : 'closingDay')); }, 900);
       if (sitting()) fig.setKeys(TC.moveKeys('s-arrive')); else { fig.setKeys(TC.moveKeys('closing')); fig.time(9); }
       fig.pause();
       if (prefs.bell) { TC.bell(.16); setTimeout(function () { if (!destroyed) TC.bell(.1); }, 1600); }
-      call('done', JSON.stringify({ data: sessionData(), practised: practised() }));
+      call('done', JSON.stringify({ data: sessionData(), practised: practised() / BIG }));
     }
 
     /* ---------------------------------------------------------------- events */
     nodes.ctl.addEventListener('click', function (e) {
       if (destroyed) return;
       var t = e.target;
+      if (t.closest('[data-stop]')) return halt();
+      if (room && t.closest('[data-play]')) return ask(room.state === 'run' ? 'pause' : 'run', where());
+      if (room && t.closest('[data-next]')) return ask(room.state, idx < S.steps.length - 1 ? T[idx + 1] : T[idx]);
+      if (room && t.closest('[data-prev]')) return ask(room.state, T[el > 4 ? idx : Math.max(0, idx - 1)]);
       if (t.closest('[data-play]')) return setPlaying(!playing);
       if (t.closest('[data-next]')) { if (idx < S.steps.length - 1) { done[idx] = Math.max(done[idx] || 0, el); startStep(idx + 1, false); } else finish(); return; }
       if (t.closest('[data-prev]')) { startStep(el > 4 ? idx : idx - 1, false); return; }
-      if (t.closest('[data-view]')) { yawI = (yawI + 1) % VIEWS.length; fig.view(VIEWS[yawI][0], VIEWS[yawI][0] === 0 ? 6 : 11); call('toast', 'View: ' + VIEWS[yawI][1]); return; }
+      if (t.closest('[data-view]')) { yawI = (yawI + 1) % VIEWS.length; fig.view(VIEWS[yawI][0], VIEWS[yawI][0] === 0 ? 6 : 11); call('toast', 'The teacher ' + VIEWS[yawI][1]); return; }
       if (t.closest('[data-speed]')) { speed = speed === 1 ? .75 : speed === .75 ? .5 : 1; fig.speed(speed); t.closest('[data-speed]').textContent = speed === 1 ? '1×' : speed + '×'; return; }
       var tg = t.closest('[data-tog]');
       if (tg) {
         var k = tg.getAttribute('data-tog');
         prefs[k] = !prefs[k];
         call('pref', k, prefs[k]);
-        if (k === 'mirror') { fig.mirror(prefs.mirror); if (feet) feet.mirror(prefs.mirror); }
         if (k === 'voice' && !prefs.voice) TC.hush();
         drawControls();
       }
     });
     function onKeyDown(e) {
       if (phase !== 'run' || held || /input|textarea|select/i.test((e.target && e.target.tagName) || '')) return;
-      if (e.key === ' ') { e.preventDefault(); setPlaying(!playing); }
+      if (e.key === 'Escape') { e.preventDefault(); halt(); }
+      else if (e.key === ' ') { e.preventDefault(); var b = nodes.ctl.querySelector('[data-play]'); if (b) b.click(); }
       else if (e.key === 'ArrowRight') { var n = nodes.ctl.querySelector('[data-next]'); if (n) n.click(); }
       else if (e.key === 'ArrowLeft') { var p = nodes.ctl.querySelector('[data-prev]'); if (p) p.click(); }
     }
     document.addEventListener('keydown', onKeyDown);
-    function onHide() { if (document.hidden && phase === 'run' && playing) setPlaying(false); }
+    function onHide() {
+      if (!document.hidden && phase === 'run') awake();  // the browser drops the wake lock with the tab
+      if (document.hidden && phase === 'run' && playing && !room && !opts.big) setPlaying(false);
+    }
     document.addEventListener('visibilitychange', onHide);
 
     drawBar();
-    nodes.left.textContent = 'About ' + Math.max(1, Math.round(S.secs / 60)) + ' min · ' + UI.plural(S.steps.length, 'step');
-    if (prefs.voice) { var m0 = TC.moveFor(S.steps[0]); TC.voice.preload([sitting() ? TC.CUES.welcomeSeat : TC.CUES.welcome, TC.introLine(m0)].concat(m0.steps.slice(1))); }
+    nodes.left.textContent = (TC.lang === 'fr' ? 'Environ ' : 'About ') + Math.max(1, Math.round(S.secs / speed / 60)) + ' min · ' + UI.plural(S.steps.length, TC.lang === 'fr' ? 'étape' : 'step');
+    if (prefs.voice) { var m0 = TC.moveFor(S.steps[0]); TC.voice.preload([TC.cue(hello()), TC.cue('safety'), TC.cue('stopped'), TC.introLine(m0)].concat(m0.steps.slice(1))); }
 
     var api = {
-      begin: begin,
+      begin: begin, halt: halt, goOn: goOn,
+      sync: function (r, clockShift) {
+        var was = room, go = r.state === 'run';
+        shift = clockShift; room = { state: r.state, pos: r.pos, t0: r.t0, begun: !!(was && was.begun) };
+        if (phase === 'run' && (!was || go !== playing)) { setPlaying(go); if (!raf) raf = requestAnimationFrame(tick); }
+      },
+      where: function () { return room ? where() : T[idx] + el; }, teacherAt: function () { return T[idx] + fig.time() - (step().offset || 0); },
+      figure: function () { return fig; }, stepNow: function () { return { id: step().id, seated: !!step().seated, side: step().side || 0, mir: shownMir }; },
       finish: function () { finish(); },
-      state: function () { return { phase: phase, idx: idx, steps: S.steps.length, playing: playing, practised: practised(), title: S.title }; },
+      state: function () { return { phase: phase, idx: idx, steps: S.steps.length, playing: playing, practised: practised(), title: S.title, minutes: practised() / BIG / 60 }; },
       playing: function () { return playing; },
       play: function (v) { if (phase === 'run') setPlaying(!!v); },
       hold: function (v) { held = !!v; },
@@ -481,14 +545,14 @@
       /* a setting changed on the intro (Python CheckBoxes) */
       setPref: function (k, v) {
         prefs[k] = v;
-        if (k === 'mirror') { fig.mirror(v); if (feet) feet.mirror(v); }
+        if (k === 'stand') { yawI = v === 'back' ? 3 : 0; fig.view(VIEWS[yawI][0], 11); }
         if (k === 'gentle') { fig.gentle(v); if (phase === 'run') drawStep(); }
         if (k === 'bell' && v) { TC.unlockAudio(); TC.bell(.1); }
         if (k === 'music') { if (v && phase === 'run') TC.music.start(); else if (!v) TC.music.stop(); }
-        if (k === 'voice') { TC.unlockAudio(); TC.voice.stop(); if (v) TC.voice.say(TC.CUES.on); }
+        if (k === 'voice') { TC.unlockAudio(); TC.voice.stop(); if (v) TC.voice.say(TC.cue('on')); }
       },
       stop: function () {
-        destroyed = true; stopAll(); fig.stop(); if (feet) feet.stop();
+        destroyed = true; stopAll(); TC.voice.rate = 1; fig.stop(); if (feet) feet.stop();
         document.removeEventListener('keydown', onKeyDown);
         document.removeEventListener('visibilitychange', onHide);
         if (TC.session === api) TC.session = null;

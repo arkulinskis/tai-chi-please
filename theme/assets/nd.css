@@ -21,3 +21,118 @@
 @media (prefers-reduced-transparency: reduce) { .nd-glass { background: var(--c-surface, #fff); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 @media (prefers-reduced-motion: reduce) { .nd-stage > .nd-canvas, .nd-stage > .nd-still { transition: none; } }
 @media print { .nd-stage > .nd-canvas { display: none; } .nd-stage.nd-on > .nd-still { opacity: 1; } }
+
+/* ---- Tai Chi Please, round 2 (prefix nd-tc): the chair switch, stopping, family, big screen, leader's sheet */
+.nd-tc-page { min-height: 100vh; min-height: 100dvh; }
+.nd-tc-choices { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: end; }
+.nd-tc-lab { display: block; font-size: .9rem; font-weight: 600; margin-bottom: 5px; }
+.nd-tc-pos { font-size: 1.1rem; }
+.nd-tc-hero-seg { margin-bottom: 14px; }
+.ss-intro .nd-tc-choices .ui-seg { flex-wrap: wrap; }
+.anvil-role-nd-tc-chair-note, .nd-tc-instead { color: var(--c-ink); border-left: 3px solid var(--c-accent); padding-left: 12px; margin: 0; line-height: 1.45; }
+.nd-tc-foot { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: .95rem; margin: 0; }
+.nd-tc-foot span .ic { margin-right: 6px; vertical-align: -3px; color: var(--c-muted); }
+.nd-tc-foot .ok .ic { color: var(--c-brand); }
+.ss-begin { flex-wrap: wrap; gap: 6px 20px; align-items: center; }
+.nd-tc-safe { margin: 0; font-weight: 600; max-width: 34em; }
+.nd-tc-stagebox { position: relative; min-width: 0; }
+.nd-tc-stop { min-height: 48px; font-weight: 700; border: 2px solid #b4432f !important; color: #a03722 !important; background: var(--c-surface) !important; gap: 8px; }
+html.ui-dark .nd-tc-stop { border-color: #e58a76 !important; color: #f3a795 !important; }
+.nd-tc-stop .ui-ic { width: 20px; height: 20px; }
+.nd-tc-cam { position: absolute; right: 12px; top: 12px; z-index: 4; width: min(230px, 42%); display: grid; gap: 6px; padding: 8px; border-radius: var(--radius-sm); background: var(--c-surface); color: var(--c-ink); }
+.nd-tc-cam[hidden] { display: none; }
+.nd-tc-cam video { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 8px; transform: scaleX(-1); background: #18221c; }
+.nd-tc-cam p { margin: 0; font-weight: 600; line-height: 1.35; }
+.nd-tc-cam.ok p { color: var(--c-brand); }
+.nd-tc-stopped { max-width: 1080px; margin: 0 auto; padding: clamp(24px, 6vw, 72px) 20px; display: grid; gap: clamp(24px, 5vw, 64px); grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 860px) { .nd-tc-stopped { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.nd-tc-lead, .anvil-role-nd-tc-lead { font-size: 1.15rem; line-height: 1.5; max-width: 38em; }
+.nd-tc-stopped .ui-row { margin: 20px 0; }
+.nd-tc-help { border-left: 3px solid #b4432f; padding-left: 22px; line-height: 1.5; }
+.nd-tc-help h2 { margin: 0 0 8px; font-size: 1.3rem; }
+.nd-tc-help ul { padding-left: 1.1em; margin: 0 0 12px; display: grid; gap: 6px; }
+.nd-tc-911 { font-weight: 700; }
+html[lang="fr-CA"] .nd-tc-en, html:not([lang="fr-CA"]) .nd-tc-fr { display: none; }
+.nd-tc-time { display: inline-block; }
+.nd-tc-time input { min-width: 130px; }
+/* family */
+.nd-tc-join, .nd-tc-setup { max-width: 720px; margin: 0 auto; padding: clamp(20px, 5vw, 56px) 20px 64px; display: grid; gap: 18px; justify-items: start; }
+.nd-tc-setup { max-width: 860px; }
+.nd-tc-setup h2 { margin: 12px 0 0; }
+.nd-tc-join > *, .nd-tc-setup > * { max-width: 100%; }
+.nd-tc-join .ui-stack { width: min(460px, 100%); }
+.nd-tc-link { display: flex; flex-wrap: wrap; gap: 8px; }
+.nd-tc-link > :first-child { flex: 1 1 260px; }
+.nd-tc-homes { display: flex; flex-wrap: wrap; gap: 10px 22px; font-size: 1.15rem; font-weight: 700; }
+.nd-tc-home { display: inline-flex; gap: 8px; align-items: center; }
+.nd-tc-home .ic { color: var(--c-brand); }
+.nd-tc-home.away { opacity: .55; }
+.anvil-role-nd-tc-who { font-weight: 700; text-align: right; }
+.nd-tc-slots { width: 100%; }
+.nd-tc-slot { display: grid; grid-template-columns: minmax(150px, 1fr) minmax(0, 2fr) auto; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--c-line); }
+.nd-tc-add { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+.nd-tc-add .ui-field { flex: 1 1 150px; }
+/* big screen: sizes follow the height of the television; 5vh letters read from 5 metres on a 43 inch set */
+.nd-tc-bigon { overflow: hidden; cursor: default; }
+.nd-tc-idle { position: fixed; inset: 0; z-index: 50; background: var(--c-bg); color: var(--c-ink); }
+.nd-tc-scene { position: absolute; inset: 0; }
+.nd-tc-scene * { pointer-events: none; }
+.nd-tc-now { position: absolute; left: 5vw; top: 8vh; bottom: 6vh; width: 52vw; display: flex; flex-direction: column; align-items: flex-start; gap: 2vh; }
+.anvil-role-nd-tc-day { font-size: 5vh; line-height: 1.2; }
+.anvil-role-nd-tc-day::first-letter { text-transform: uppercase; }
+.anvil-role-nd-tc-clock { font: 700 22vh/1 var(--font-display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.anvil-role-nd-tc-next { font-size: 6vh; line-height: 1.2; font-weight: 700; }
+.nd-tc-now .anvil-role-nd-tc-startnow > button { font-size: 5vh !important; padding: 1.6vh 4vh !important; min-height: 9vh; margin-top: 2vh; }
+.anvil-role-nd-tc-hint { font-size: 3vh; margin-top: auto; }
+.nd-tc-big { position: fixed; inset: 0; z-index: 50; background: var(--c-bg); min-height: 0; }
+.nd-tc-big .ss-top { padding: 2vh 3vw 1vh; }
+.nd-tc-big .ss-top h1, .nd-tc-big .ss-top .anvil-role-ss-title { font-size: 3.6vh !important; }
+.nd-tc-big .ss-top .left { font-size: 3.6vh; color: var(--c-ink); }
+.nd-tc-big .ss-top .ttl { display: flex; justify-content: space-between; align-items: baseline; }
+.nd-tc-big .ss-bar i { height: 1vh; }
+.nd-tc-big .ss-body { max-width: none; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 3vw; padding: 0 3vw; min-height: 0; }
+.nd-tc-big .nd-tc-stagebox, .nd-tc-big .ss-stage { min-height: 0; max-height: none; height: 100%; }
+.nd-tc-big .ss-panel { justify-content: center; gap: 2.4vh; overflow: hidden; }
+.nd-tc-big .ss-panel h2 { font-size: 7.4vh; line-height: 1.08; }
+.nd-tc-big .ss-steps li { display: none; }
+.nd-tc-big .ss-steps li.on { display: block; font-size: 5.4vh; line-height: 1.25; padding: 0; background: none; font-weight: 600; }
+.nd-tc-big .ss-steps li.on::before { display: none; }
+.nd-tc-big :is(.ss-meta, .ss-zh, .ss-tip, .ss-feet, .ss-cap, .ss-clock b, .nd-tc-instead) { display: none; }
+.nd-tc-big .ss-clock span { font-size: 3.4vh; color: var(--c-ink); }
+.nd-tc-big .ss-orb { width: 17vh; height: 17vh; left: 2vh; bottom: 2vh; }
+.nd-tc-big .ss-orb span { font-size: 2.6vh; letter-spacing: 0; text-transform: none; }
+.nd-tc-big .ss-side-badge .ui-badge { font-size: 3.4vh; padding: 1vh 2vh; }
+.nd-tc-big .ss-ctl { padding: 1.4vh 3vw 2vh; }
+.nd-tc-big .ss-ctl .grp:not(:last-child) { display: none; }
+.nd-tc-big .nd-tc-stop { font-size: 4.2vh; padding: 1vh 4vh; min-height: 8.5vh; }
+.nd-tc-big .nd-tc-stop .ui-ic { width: 4vh; height: 4vh; }
+.nd-tc-bigstop { position: fixed; inset: 0; z-index: 51; background: var(--c-bg); overflow: auto; }
+.nd-tc-bigstop .nd-tc-stopped { max-width: none; padding: 5vh 5vw; font-size: 3.4vh; }
+.nd-tc-bigstop :is(.nd-tc-lead, .nd-tc-help h2, .ui-btn, p) { font-size: 3.4vh; }
+.nd-tc-bigstop .anvil-role-btn > button { font-size: 3.4vh; min-height: 8vh; }
+.nd-tc-bigstop .nd-tc-help ul { font-size: 3.4vh; }
+.nd-tc-bigstop .fine-print { font-size: 2vh; }
+/* the leader's sheet */
+.nd-tc-sheet { max-width: 900px; margin: 0 auto; padding: 20px 20px 60px; }
+.nd-tc-sheettop { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; padding-bottom: 18px; border-bottom: 1px solid var(--c-line); margin-bottom: 22px; }
+.nd-tc-before { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px 32px; padding: 6px 0 16px; border-bottom: 2px solid var(--c-ink); }
+.nd-tc-before h2 { font-size: 1.05rem; margin: 10px 0 4px; }
+.nd-tc-before ul, .nd-tc-step ol { margin: 0; padding-left: 1.25em; line-height: 1.45; }
+.nd-tc-step { padding: 14px 0; border-bottom: 1px solid var(--c-line); break-inside: avoid; }
+.nd-tc-step-h { display: flex; align-items: baseline; gap: 12px; }
+.anvil-role-nd-tc-n { font: 700 1.3rem/1 var(--font-display); color: var(--c-brand); min-width: 1.6em; }
+.anvil-role-nd-tc-name { font: 700 1.2rem/1.2 var(--font-display); flex: 1; }
+.nd-tc-step-b { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 4px 28px; }
+.nd-tc-step-b h3 { font-size: .9rem; margin: 8px 0 2px; color: var(--c-brand); }
+@media (max-width: 640px) { .nd-tc-step-b { grid-template-columns: minmax(0, 1fr); } .nd-tc-slot { grid-template-columns: minmax(0, 1fr) auto; } .nd-tc-slot > :nth-child(2) { grid-row: 2; } .ss-ctl .nd-tc-stop span { font-size: .95rem; } .nd-tc-stop { padding-inline: 12px !important; } }
+/* the instructor desk */
+.nd-tc-desk > * + * { margin-top: 14px; }
+.nd-tc-rev { display: grid; grid-template-columns: minmax(200px, 1.2fr) minmax(0, 2fr) auto; gap: 12px; align-items: center; border-bottom: 1px solid var(--c-line); min-height: 44px; }
+.nd-tc-rev.ok .anvil-role-fine-print { color: var(--c-brand); }
+@media print {
+  @page { margin: 14mm; }
+  .nd-tc-noprint { display: none !important; }
+  .nd-tc-sheet, .nd-tc-sheet * { color: #111 !important; background: #fff !important; border-color: #999 !important; }
+  .nd-tc-sheet { max-width: none; padding: 0; font-size: 10.5pt; }
+  .nd-tc-sheet .anvil-role-ss-done-title { font-size: 20pt !important; }
+}

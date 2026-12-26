@@ -6,11 +6,12 @@
         <anvil-component type="Label" name="title" prop:text="Your practice" prop:role='["ss-title"]'></anvil-component>
         <div class="left" anvil:dom-node="left"></div>
       </div>
+      <anvil-component type="Button" name="lang_button" prop:text="Français" prop:role='["btn", "btn-ghost", "btn-sm"]'></anvil-component>
       <anvil-component type="Button" name="theme_button" prop:text="Morning or night colours" prop:role='["btn", "btn-ghost", "btn-icon", "ic-moon"]'></anvil-component>
     </div>
     <div class="ss-bar" anvil:dom-node="bar" aria-hidden="true"></div>
     <div class="ss-body">
-      <div class="tc-stage ss-stage" anvil:dom-node="stage"></div>
+      <div class="nd-tc-stagebox"><div class="tc-stage ss-stage" anvil:dom-node="stage"></div><div class="nd-tc-cam" anvil:dom-node="cam" hidden></div></div>
       <div class="ss-panel">
         <div class="ss-intro ui-stack" anvil:name="intro">
           <div>
@@ -18,36 +19,61 @@
             <anvil-component type="Label" name="intro_line" prop:role='["muted"]'></anvil-component>
             <anvil-component type="Label" name="intro_meta" prop:role='["fine-print"]'></anvil-component>
           </div>
+          <div class="nd-tc-choices">
+            <div class="ui-seg nd-tc-pos" role="group" aria-label="Standing or on a chair" anvil:name="pos_seg">
+              <anvil-component type="Button" name="stand_button" prop:text="Standing" prop:role='["seg"]'></anvil-component>
+              <anvil-component type="Button" name="sit_button" prop:text="On a chair" prop:role='["seg"]'></anvil-component>
+            </div>
+            <div><span class="nd-tc-lab">The teacher</span>
+              <div class="ui-seg" role="group" aria-label="The teacher">
+                <anvil-component type="Button" name="face_button" prop:text="Faces me, like a mirror" prop:role='["seg"]'></anvil-component>
+                <anvil-component type="Button" name="back_button" prop:text="Has their back to me" prop:role='["seg"]'></anvil-component>
+              </div>
+            </div>
+          </div>
+          <anvil-component type="Label" name="chair_note" prop:text="Use a steady chair without wheels, and sit toward the front with both feet flat." prop:role='["nd-tc-chair-note"]'></anvil-component>
           <div>
-            <b>How do you feel this morning?</b>
+            <b>How do you feel right now?</b>
             <p class="small muted ss-feel-hint">Optional. You'll see the difference at the end.</p>
-            <anvil-component type="Tai_Chi_Please.Components.FeelPicker" name="feel_before" prop:label="How do you feel this morning?"></anvil-component>
+            <anvil-component type="Tai_Chi_Please.Components.FeelPicker" name="feel_before" prop:label="How do you feel right now?"></anvil-component>
           </div>
-          <div class="ss-toggles">
-            <anvil-component type="CheckBox" name="t_voice" prop:text="Spoken guidance" prop:role='["switch"]'></anvil-component>
-            <anvil-component type="CheckBox" name="t_bell" prop:text="Bell between steps" prop:role='["switch"]'></anvil-component>
-            <anvil-component type="CheckBox" name="t_wind" prop:text="Forest sound" prop:role='["switch"]'></anvil-component>
-            <anvil-component type="CheckBox" name="t_music" prop:text="Calm music" prop:role='["switch"]'></anvil-component>
-            <anvil-component type="CheckBox" name="t_mirror" prop:text="Mirror the teacher" prop:role='["switch"]'></anvil-component>
-            <anvil-component type="CheckBox" name="t_gentle" prop:text="Gentle today" prop:role='["switch"]'></anvil-component>
-          </div>
-          <div class="ss-tip ss-gentle" anvil:name="gentle_note"><i class="ic ic-chair"></i><anvil-component type="Label" name="gentle_text" prop:text="Higher stances, kicks to knee height, no heel drop. Keep a chair beside you, and stop if anything hurts." prop:role='["inherit"]'></anvil-component></div>
+          <details>
+            <summary>Sounds, camera and other settings</summary>
+            <div class="ss-toggles">
+              <anvil-component type="CheckBox" name="t_voice" prop:text="Spoken guidance" prop:role='["switch"]'></anvil-component>
+              <anvil-component type="CheckBox" name="t_bell" prop:text="Bell between steps" prop:role='["switch"]'></anvil-component>
+              <anvil-component type="CheckBox" name="t_wind" prop:text="Forest sound" prop:role='["switch"]'></anvil-component>
+              <anvil-component type="CheckBox" name="t_music" prop:text="Calm music" prop:role='["switch"]'></anvil-component>
+              <anvil-component type="CheckBox" name="t_gentle" prop:text="Gentle today" prop:role='["switch"]'></anvil-component>
+              <anvil-component type="CheckBox" name="t_cam" prop:text="Camera check, on this device" prop:role='["switch"]'></anvil-component>
+            </div>
+            <anvil-component type="Label" name="gentle_text" prop:text="Higher stances, kicks to knee height, no heel drop. Keep a chair beside you, and stop if anything hurts." prop:role='["fine-print"]'></anvil-component>
+            <p class="fine-print" anvil:name="cam_note">You see yourself in a small mirror with a few simple cues, such as shoulders level. The picture is read on this device and is never sent or saved. The pose reader (about 10 MB) comes from Google the first time.</p>
+          </details>
           <details>
             <summary><anvil-component type="Label" name="inside_summary" prop:text="What's inside" prop:role='["inherit"]'></anvil-component></summary>
             <div class="ss-intro-list" role="list"><anvil-component type="RepeatingPanel" name="inside" prop:item_template="Tai_Chi_Please.Items.InsideRow" prop:role='["contents"]'></anvil-component></div>
+            <p class="fine-print">Light touch for the massage: skin moves, nothing hurts. Skip anything that doesn't feel right.</p>
           </details>
-          <p class="small muted"><i class="ic ic-info"></i> Move gently and within comfort. Light touch for the massage: skin moves, nothing hurts. Skip anything that doesn't feel right.</p>
+          <div class="nd-tc-foot">
+            <span anvil:name="review_box"><i class="ic ic-info" anvil:name="review_icon"></i><anvil-component type="Label" name="review_text" prop:role='["inline"]'></anvil-component></span>
+            <a href="#together" anvil:name="family_link">Practise with family</a>
+            <a href="#sheet" anvil:name="sheet_link">Sheet for a group leader</a>
+          </div>
         </div>
         <div class="ss-steppanel" anvil:dom-node="panel" aria-live="polite"></div>
       </div>
     </div>
     <div class="ss-ctl">
       <div class="ss-begin" anvil:name="intro_ctl">
+        <p class="nd-tc-safe">If anything hurts, or you feel dizzy, stop. The Stop button is always on the screen.</p>
         <anvil-component type="Button" name="begin_button" prop:text="Begin" prop:role='["btn", "btn-primary", "btn-lg", "ic-play", "ss-begin-btn"]'></anvil-component>
       </div>
       <div class="ss-ctl-in" anvil:dom-node="ctl"></div>
     </div>
   </div>
+
+  <div anvil:name="stopped_box"><anvil-component type="Tai_Chi_Please.Components.Stopped" name="stopped"></anvil-component></div>
 
   <div class="ss-done" anvil:name="done">
     <div class="ss-done-head">
@@ -69,6 +95,12 @@
     <div class="ss-sec ss-grove" anvil:name="grove_card">
       <div class="ui-row between"><h3 class="card-h">Your grove</h3><span class="small muted">One stalk for every morning</span></div>
       <anvil-component type="Tai_Chi_Please.Components.Grove" name="grove" prop:grow="true"></anvil-component>
+    </div>
+    <div class="ss-sec" anvil:name="tomorrow_card">
+      <h3 class="card-h">Same time tomorrow?</h3>
+      <p class="muted">One calendar file, for one morning. No messages from us. If tomorrow is a heavy day, two minutes count in full.</p>
+      <div class="ui-row"><label class="nd-tc-time"><span class="nd-tc-lab">Time tomorrow</span><anvil-component type="TextBox" name="tomorrow_time"></anvil-component></label>
+      <anvil-component type="Button" name="tomorrow_button" prop:text="Add it to my calendar" prop:role='["btn", "ic-calendar"]'></anvil-component></div>
     </div>
     <div class="ss-sec ss-card-pc" anvil:name="postcard_card">
       <div class="ss-pc-text"><h3 class="card-h">Send a postcard from the grove</h3><p class="small muted">A picture of this morning with today's thought, to share or keep. Made on this device.</p></div>

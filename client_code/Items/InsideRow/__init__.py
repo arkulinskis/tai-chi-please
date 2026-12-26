@@ -20,3 +20,5 @@ class InsideRow(InsideRowTemplate):
             self.name.text = i["name"]
             self.new_badge.visible = bool(i.get("new"))
             self.t.text = i["t"]
+            self.instead.visible = bool(i.get("instead"))
+            self.instead.text = "Instead of %s" % i.get("instead")

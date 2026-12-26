@@ -11,7 +11,8 @@ Written by tools/lifetime_rollout.py from APP_MAKER/money/lifetime/plan.json; ed
 APP_NAME = "Tai Chi Please"
 FREE = [
     "Every guided morning, 3 to 25 minutes, and the lymph flow",
-    "All seated sessions and the week on a chair",
+    "Every session on a chair, in English or French",
+    "Practising with family, sheets for group leaders, and one weekly time on a residence's big screen",
     "All moves with the 3D teacher, gentle mode, the 24-step path",
     "First seven mornings, and What comes next? for steps 1 to 7",
     "Your journal, grove and reminder",
@@ -21,6 +22,7 @@ PAID = [
     "Eight Brocades in 21 mornings, and the complete set as one session",
     "Quiet feet: 14 mornings of footwork",
     "What comes next? for the whole form, with your shaky joins",
+    "The full weekly timetable on a residence's big screen",
 ]
 PRICE = 29
 CAPS = {}

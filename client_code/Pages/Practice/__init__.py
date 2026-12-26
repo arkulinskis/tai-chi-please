@@ -21,7 +21,7 @@ class Practice(PracticeTemplate):
         n = len(tc.learned(progress))
         lock = lifetime.badge()
         self.ways.items = [
-            {"href": "#session/seated/10", "seal": "坐", "name": "On a chair", "line": "The whole practice sitting down, arms, waist and light feet", "count": "10 min"},
+            {"href": "#session/seated/10", "seal": "坐", "name": "Ten minutes on a chair", "line": "Shoulders, waist, breath and cloud hands, made for sitting", "count": "10 min"},
             {"href": "#session/seated/5", "seal": "歇", "name": "Five minutes at the desk", "line": "Shoulders, waist and cloud hands without standing up", "count": "5 min"},
             {"href": "#session/lymph", "seal": "淋", "name": "Lymph flow", "line": "The full self-massage, neck to legs, with deep breathing", "count": "9 min"},
             {"href": "#session/qigong", "seal": "气", "name": "Morning qigong", "line": "Five of the Eight Brocades, framed by standing practice", "count": "8 min"},
@@ -29,13 +29,33 @@ class Practice(PracticeTemplate):
             {"href": "#session/form", "seal": "拳", "name": "Form practice", "line": state.plural(n, "move") + " learned, plus the one you are learning" if n else "Only tai chi, starting with the first moves", "count": "10 min"},
             {"href": "#session/full24", "seal": "廿", "name": "The whole 24-step form", "line": "Start to finish, for when you know it", "count": "10 min"},
             {"href": "#recall", "seal": "记", "name": "What comes next?", "line": "Remember the order of the form, join by join", "count": "3 min"},
+            {"href": "#together", "seal": "家", "name": "Practise with family", "line": "One link, and every home starts the same session together", "count": ""},
+            {"href": "#residence", "seal": "院", "name": "For a residence", "line": "A big, slow picture for the common room, on a weekly timetable", "count": ""},
             {"href": "#learn", "seal": "学", "name": "Learn a move first", "line": "Any move from every angle, slowly", "count": "%d moves" % len(tc.moves())}]
         self.programs.items = program_rows()
         self.thought.text, self.thought_by.text = tc.thought()
         self.stage.move = nx or "clouds"
         self.stage.label = "The teacher demonstrating " + nx_name
         self._len = tc.prefs().get("minutes") or 15
+        self._chair = bool(tc.prefs().get("chair"))
         self._show_len()
+        self._show_pos()
+
+    def _show_pos(self):
+        for b, on in ((self.stand_button, not self._chair), (self.sit_button, self._chair)):
+            b.role = ["seg", "on"] if on else ["seg"]
+            state.set_control_attr(b, "aria-pressed", "true" if on else "false")
+        self.stage.seated = self._chair
+
+    @handle("stand_button", "click")
+    def stand_button_click(self, **event_args):
+        self._chair = bool(tc.set_prefs({"chair": False}).get("chair"))
+        self._show_pos()
+
+    @handle("sit_button", "click")
+    def sit_button_click(self, **event_args):
+        self._chair = bool(tc.set_prefs({"chair": True}).get("chair"))
+        self._show_pos()
 
     def _show_len(self):
         for m, b in ((3, self.len3), (7, self.len7), (15, self.len15), (25, self.len25)):

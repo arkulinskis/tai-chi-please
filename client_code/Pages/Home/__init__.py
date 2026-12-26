@@ -34,6 +34,7 @@ class Home(HomeTemplate):
         self._len = p.get("minutes") or 15
         self._show_len()
         self.stage.trails = bool(p.get("trails"))
+        self._show_pos(bool(p.get("chair")))
         self.stage.move = "holdtree" if today_done else (nx or "clouds")
         self.grove.days = st["days"]
         self._days = st["days"]
@@ -120,6 +121,22 @@ class Home(HomeTemplate):
             b.role = ["seg", "on"] if m == self._len else ["seg"]
             state.set_control_attr(b, "aria-pressed", "true" if m == self._len else "false")
         state.set_attr(self.begin_link, "href", router.href("session", "morning", self._len))
+
+    def _show_pos(self, chair):
+        for b, on in ((self.stand_button, not chair), (self.sit_button, chair)):
+            b.role = ["seg", "on"] if on else ["seg"]
+            state.set_control_attr(b, "aria-pressed", "true" if on else "false")
+        self.stage.seated = chair
+
+    @handle("stand_button", "click")
+    def stand_button_click(self, **event_args):
+        tc.set_prefs({"chair": False})
+        self._show_pos(False)
+
+    @handle("sit_button", "click")
+    def sit_button_click(self, **event_args):
+        tc.set_prefs({"chair": True})
+        self._show_pos(True)
 
     def _pick(self, m):
         self._len = m

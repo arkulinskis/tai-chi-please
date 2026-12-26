@@ -345,30 +345,6 @@
     needle: "Gentle: a small nod forward from the hips is enough. Keep the knees soft and the back long."
   };
   M.forEach(function (m) { if (GENTLE_TIPS[m.id]) m.gentleTip = GENTLE_TIPS[m.id]; });
-  /* Seated sessions: what the teacher says when a standing move is done on the chair. Same number of steps as the move
-     (the keyframes point at them); moves without an entry read the same sitting or standing. */
-  var SEATED_TEXT = {
-    neck: { steps: ["Sit tall, the hands resting on the thighs."] },
-    shoulders: { steps: ["Let the hands rest on the thighs."] },
-    waist: { steps: ["Both feet flat, the hands loose on the thighs.", "Turn gently from the waist and let the arms follow.", "Come back through the centre without effort."], tip: "Both sitting bones stay on the chair; the turn is above them." },
-    archer: { steps: ["Sit tall with the feet a little wider; cross the wrists in front of the chest."], tip: "Both feet stay heavy on the floor while the chest opens." },
-    owl: { steps: ["Sit tall, the hands resting on the thighs."] },
-    commence: { steps: ["Sit near the front of the chair, feet flat and hip-width apart.", null, "Breathe out: let the elbows sink and press the palms down toward the thighs."] },
-    clouds: { steps: ["Turn a little left: the left hand floats up in front of the face, palm in, the right hand sweeps low above the thighs.", null, "Let the weight settle into the left hip.", "And then into the right hip."] },
-    holdtree: { steps: ["Both feet flat, the spine tall, clear of the back of the chair.", null, "Breathe out: let the weight drain into the seat and the feet."] }
-  };
-  /* The move as it is taught in a session step: {id, seated} -> a move with the right words. */
-  var seatedCache = {};
-  TC.moveFor = function (step) {
-    var m = TC.MOVE[step.id], s = SEATED_TEXT[step.id];
-    if (!step.seated || !s) return m;
-    if (seatedCache[step.id]) return seatedCache[step.id];
-    var o = {}, k; for (k in m) o[k] = m[k];
-    o.steps = m.steps.map(function (t, i) { return s.steps[i] || t; }); o.tip = s.tip || m.tip;
-    return (seatedCache[step.id] = o);
-  };
-  TC.SEATED_IDS = Object.keys(SEATED_TEXT);
-
   TC.GENTLE_CHAIR = "Keep a chair beside you, and stop if anything hurts.";
 
   TC.MOVES = M;
@@ -445,23 +421,46 @@
     return list.filter(function (s) { return TC.MOVE[s[0]]; }).map(function (s) {
       var id = s[0], L = TC.moveLength(id), secs = s[1], off = s[2] || 0;
       var reps = Math.max(1, Math.round(secs / L));
-      if (s[3]) return { id: id, secs: Math.round(s[3]), offset: off, label: s[4] || '' };
-      if (s[5]) return { id: id, secs: Math.round(reps * L), offset: off, label: s[4] || '', seated: true };
+      if (s[3]) { var q = { id: id, secs: Math.round(s[3]), offset: off, label: s[4] || '' }; if (s[6]) q.side = s[6]; return q; }
+      if (s[5]) { L = TC.lengthFor(id, true); return { id: id, secs: Math.round(Math.max(1, Math.round(secs / L)) * L), offset: off, label: s[4] || '', seated: true }; }
       return { id: id, secs: Math.round(reps * L), offset: off, label: s[4] || '' };
     });
   }
   /* compose(kind, arg, progress, opts) -> {kind, title, steps:[{id, secs, offset, label}], secs}
-     opts.gentle: the heel drop (bouncing on the toes) becomes quiet standing. */
+     opts.gentle: the heel drop (bouncing on the toes) becomes quiet standing.
+     opts.chair: the whole session sitting down (TC.toChair in tc-chair.js); S.sits = it is a sitting session anyway. */
+  function finishS(S, opts) {
+    S.steps.forEach(function (s) { if (TC.MOVE[s.id].cat === 'seated') s.seated = true; });
+    S.sits = S.steps.every(function (s) { return s.seated; });
+    if (opts.chair && !S.sits) S.steps = TC.toChair(S.steps);
+    S.steps = S.steps.filter(function (s, i) {  // arriving on the chair twice in a row is arriving once, for as long as the longer one
+      var b = S.steps[i + 1], two = b && s.id === 's-arrive' && b.id === 's-arrive';
+      if (two) b.secs = Math.max(b.secs, s.secs);
+      return !two;
+    });
+    S.chair = S.steps.every(function (s) { return s.seated; });
+    S.gentle = !!opts.gentle;
+    S.secs = S.steps.reduce(function (t, x) { return t + x.secs; }, 0);
+    if (TC.lang === 'fr') frenchS(S);
+    return S;
+  }
+  function frenchS(S) {
+    var F = TC.FR, k = F.kinds[S.kind], n = (String(S.arg).match(/^\d+/) || [''])[0];
+    if (S.kind === 'program') { var pr = TC.programDay(S.arg), d = TC.dayText(pr.program.id, pr.day, 'fr'); S.title = F.programs[pr.program.id][0] + ' \u00b7 matin ' + pr.day; S.line = d.t + '. ' + d.why; }
+    else if (S.kind === 'move') S.title = F.moves[S.move].name;
+    else { S.title = k[0] + (S.min ? ' \u00b7 ' + S.min + ' min' : ''); S.line = k[1]; }
+    S.steps.forEach(function (s) { var m = /^(\d+)\. /.exec(s.label || ''); if (m) s.label = m[1] + '. ' + F.moves[s.instead || s.id].name + (F.form24[m[1]] || ''); });
+  }
   TC.compose = function (kind, arg, progress, opts) {
     progress = progress || {};
     opts = opts || {};
     var K = TC.KINDS[kind] ? kind : 'morning', list = [], title = TC.KINDS[K].title, line = '', steps3;
     if (K === 'morning') {
-      var m = [3, 7, 15, 25].indexOf(+arg) >= 0 ? +arg : 15;
+      var m = [2, 3, 7, 15, 25].indexOf(+arg) >= 0 ? +arg : 15;
       title = 'Morning flow · ' + m + ' min';
-      if (m === 3) {  // the minimum morning: nothing to learn, nothing to decide
-        steps3 = stepsFor([['wuji', 24], ['shoulders', 27], ['waist', 28], ['heavens', 38], ['lbreath', 27], ['warm-hands', 18]]);
-        return { kind: K, gentle: !!opts.gentle, arg: arg, title: title, steps: steps3, secs: steps3.reduce(function (s, x) { return s + x.secs; }, 0) };
+      if (m <= 3) {  // the minimum morning: nothing to learn, nothing to decide
+        steps3 = stepsFor(m === 2 ? [['wuji', 24], ['shoulders', 27], ['heavens', 38], ['lbreath', 27]] : [['wuji', 24], ['shoulders', 27], ['waist', 28], ['heavens', 38], ['lbreath', 27], ['warm-hands', 18]]);
+        return finishS({ kind: K, arg: arg, min: m, title: title, line: '', steps: steps3 }, opts);
       }
       var head = [['wuji', 40]];
       var warm = m >= 15 ? [['neck', 35], ['shoulders', 30], ['waist', 45], ['hips', 30], ['tapping', 50]] : [['neck', 30], ['waist', 35]];
@@ -505,7 +504,7 @@
       list = [['wuji', 30]].concat(TC.FORM24.map(function (f) {
         var L = TC.moveLength(f[3]);
         if (f[4] === 0) return [f[3], L, 0, L, f[0] + '. ' + f[1]];
-        return [f[3], L / 2, f[4] === 2 ? L / 2 : 0, L / 2, f[0] + '. ' + f[1]];
+        return [f[3], L / 2, f[4] === 2 ? L / 2 : 0, L / 2, f[0] + '. ' + f[1], false, f[4]];
       }));
     } else if (K === 'move') {
       var mv = TC.MOVE[arg] ? arg : 'commence';
@@ -517,9 +516,7 @@
       list = picks.map(function (id) { return [id, Math.max(45, TC.MOVE[id].secs)]; });
     }
     if (opts.gentle && K !== 'move' && K !== 'seated') list = list.map(function (s) { return s[0] === 'bounce' ? ['wuji'].concat(s.slice(1)) : s; });
-    var steps = stepsFor(list);
-    steps.forEach(function (s) { if (TC.MOVE[s.id].cat === 'seated') s.seated = true; });
-    return { kind: K, gentle: !!opts.gentle, arg: arg || '', title: title, line: line, steps: steps, secs: steps.reduce(function (s, x) { return s + x.secs; }, 0) };
+    return finishS({ kind: K, arg: arg || '', title: title, line: line, min: m || sm || 0, move: mv || '', steps: stepsFor(list) }, opts);
   };
 
   /* ---------------------------------------------------------------- programs: a plan, one morning at a time */

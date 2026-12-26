@@ -10,10 +10,10 @@ BREATH = {"in": "Breathe in", "out": "Breathe out"}
 
 
 class Move(MoveTemplate):
-    """#move/<id>, open to everyone: one move up close. The teacher loops it (drag to look around); view, speed,
-    mirror and hand trails; the steps light up as the figure performs them, with the breath; practise it
+    """#move/<id>, open to everyone: one move up close, standing or on a chair. The teacher loops it (drag to look around;
+    left is always your left, from every side); view, speed and hand trails; the steps light up as the figure performs them, with the breath; practise it
     (#session/move/<id>), and step to the previous/next move in its category.
-    Feet first (form moves): the footprint map under the stage (Components/Footprints, follows Mirror).
+    Feet first (form moves): the footprint map under the stage (Components/Footprints).
     Flow / One step at a time: in step mode the teacher pauses whenever a new step is about to begin; Next step
     (or Space) goes on. Gentle today: higher stances and lower kicks (saved like the other settings)."""
 
@@ -44,9 +44,6 @@ class Move(MoveTemplate):
                 badges.append({"text": "Learning · %d of %d" % (n, tc.learned_at()), "kind": "warn"})
         self.badges.items = badges
         self.about.text = m["about"]
-        self.steps.items = [{"n": i + 1, "text": t, "on": False} for i, t in enumerate(m["steps"])]
-        self.tip_box.visible = bool(m["tip"])
-        self.tip.text = m["tip"]
         state.set_attr(self.practise_link, "href", router.href("session", "move", mid))
         self.lymph_link.visible = m["cat"] == "lymph"
         same = [x for x in tc.moves() if x["cat"] == m["cat"]]
@@ -60,28 +57,70 @@ class Move(MoveTemplate):
             state.set_attr(self.next_link, "href", router.href("move", nxt["id"]))
             self.next_name.text = nxt["name"]
         self._speed, self._last, self._last_mir = 1, -1, False
-        self._mirror, self._trails = bool(prefs.get("mirror")), bool(prefs.get("trails"))
+        self._trails = bool(prefs.get("trails"))
+        self._chair = bool(prefs.get("chair"))
         self._gentle, self._step, self._unspace = bool(prefs.get("gentle")), False, None
         st_ = self.stage
-        st_.seed, st_.mirror, st_.trails, st_.gentle = 2 + len(mid), self._mirror, self._trails, self._gentle
+        st_.seed, st_.trails, st_.gentle = 2 + len(mid), self._trails, self._gentle
+        if prefs.get("stand") == "back":
+            st_.yaw = 160
+            self._light_view(3)
         st_.label = "The teacher demonstrating " + m["name"]
         st_.on_key = self._on_key
-        st_.move = mid
+        self._position()
         self._toggles()
         state.live(self.breath)
         # feet first: every form move gets the footprint map
         is_form = m["cat"] == "form"
-        self.feet_card.visible = is_form
-        self.left_col.classes["has-feet"] = is_form
         if is_form:
             self.feet.stage_node = anvil.js.get_dom_node(self.stage)
-            self.feet.mirror = self._mirror
             self.feet.move = mid
-            self._feet_hint()
         # gentle today
         self.t_gentle.checked = self._gentle
         self._gentle_box()
         state.live(self.step_note)
+
+    def _position(self):
+        """Standing or on the chair: the poses, the words and the instructor line of that form of the move."""
+        mid, made = self.m["id"], tc.seated_move(self.m["id"])
+        sit = self._chair or made
+        self.pos_seg.visible = not made
+        for b, on in ((self.stand_button, not sit), (self.sit_button, sit)):
+            b.role = ["seg", "on"] if on else ["seg"]
+            state.set_control_attr(b, "aria-pressed", "true" if on else "false")
+        show = str(window.TC.chairMove(mid)) if sit else mid
+        w = window.TC.moveFor({"id": show, "seated": sit}, "en")
+        self.instead.visible = show != mid
+        if show != mid:
+            self.instead.text = "On the chair this becomes %s. %s" % (w.name, window.TC.why(mid, "en"))
+        self._texts = [str(t) for t in w.steps]
+        self._last, self._last_mir = -1, False
+        self.steps.items = [{"n": i + 1, "text": t, "on": False} for i, t in enumerate(self._texts)]
+        self.tip_box.visible = bool(w.tip)
+        self.tip.text = str(w.tip or "")
+        self.stage.seated = sit
+        self.stage.move = mid
+        is_form = self.m["cat"] == "form" and not sit
+        self.feet_card.visible = is_form
+        self.left_col.classes["has-feet"] = is_form
+        text, good = tc.review_line([{"id": show, "seated": sit}])
+        self.review_text.text = text
+        self.review_box.classes["ok"] = good
+        state.set_attr(self.practise_link, "href", router.href("session", "move", mid))
+
+    def _sit(self, on):
+        self._chair = on
+        tc.set_prefs({"chair": on})
+        self._position()
+        self._gentle_box()
+
+    @handle("stand_button", "click")
+    def stand_button_click(self, **event_args):
+        self._sit(False)
+
+    @handle("sit_button", "click")
+    def sit_button_click(self, **event_args):
+        self._sit(True)
 
     @handle("", "show")
     def _on_show(self, **event_args):
@@ -101,11 +140,9 @@ class Move(MoveTemplate):
         else:
             self.play_button_click()
 
-    def _feet_hint(self):
-        self.feet_hint.text = "Seen from above, forward is up" + (" · mirrored" if self._mirror else "")
-
     def _gentle_box(self):
-        self.gentle_box.visible = self._gentle
+        self.gentle_box.visible = self._gentle and not self._chair
+        self.t_gentle.visible = not self._chair and not tc.seated_move(self.m["id"])
         tip = self.m.get("gentle_tip") or ""
         chair = tc.catalog().get("gentle_chair") or "Keep a chair beside you, and stop if anything hurts."
         self.gentle_tip.text = (tip + " " if tip else "Gentle: the teacher stands taller and keeps kicks low. ") + chair
@@ -117,10 +154,13 @@ class Move(MoveTemplate):
         self.play_button.role = ["btn", "btn-primary", "btn-icon", "ic-pause" if on else "ic-play"]
 
     def _toggles(self):
-        for b, on in ((self.mirror_button, self._mirror), (self.trails_button, self._trails)):
-            icon = "ic-mirror" if b is self.mirror_button else "ic-trail"
+        for b, on, icon in ((self.trails_button, self._trails, "ic-trail"),):
             b.role = ["btn", "btn-ghost", "btn-icon", icon, "tog"] + (["on"] if on else [])
             state.set_control_attr(b, "aria-pressed", "true" if on else "false")
+
+    def _words(self, mir):
+        for row, t in zip(self.steps.get_components(), self._texts):
+            getattr(row, "say")(str(window.TC.sideText(t, "en")) if mir else t)
 
     def _on_key(self, key, *rest):
         """The teacher reached a keyframe: light its step, say the breath. In step mode, pause before a new step."""
@@ -128,6 +168,8 @@ class Move(MoveTemplate):
         mir = bool(getattr(key, "mir", False))
         if s is not None and s >= 0 and (s != self._last or mir != self._last_mir):
             begun = self._last >= 0
+            if mir != self._last_mir:  # the other side: the words change hands too
+                self._words(mir)
             self._last, self._last_mir = s, mir
             for j, row in enumerate(self.steps.get_components()):
                 getattr(row, "light")(j == s)
@@ -159,7 +201,7 @@ class Move(MoveTemplate):
             self.step_note.text = "The teacher pauses before each new step. Press Next step, or Space."
             if fig is not None:
                 self._last, self._last_mir = -1, False
-                fig.setKeys(window.TC.moveKeys(self.m["id"]))  # from the top (also resets the keyframe counter)
+                fig.setKeys(window.TC.keysFor(self.m["id"], self._chair))  # from the top (also resets the keyframe counter)
                 fig.play()
         elif fig is not None:
             fig.play()
@@ -193,6 +235,9 @@ class Move(MoveTemplate):
     def _view(self, j):
         if self.stage.fig is not None:
             self.stage.fig.view(VIEWS[j], 6 if j == 1 else 11)
+        self._light_view(j)
+
+    def _light_view(self, j):
         for k, b in enumerate((self.v0, self.v1, self.v2, self.v3)):
             b.role = ["seg", "on"] if k == j else ["seg"]
 
@@ -218,17 +263,6 @@ class Move(MoveTemplate):
         if self.stage.fig is not None:
             self.stage.fig.speed(self._speed)
         self.speed_button.text = ("%g" % self._speed) + "×"
-
-    @handle("mirror_button", "click")
-    def mirror_button_click(self, **event_args):
-        self._mirror = not self._mirror
-        if self.stage.fig is not None:
-            self.stage.fig.mirror(self._mirror)
-        if self.feet_card.visible:
-            self.feet.mirror = self._mirror
-            self._feet_hint()
-        self._toggles()
-        tc.set_prefs({"mirror": self._mirror})
 
     @handle("trails_button", "click")
     def trails_button_click(self, **event_args):

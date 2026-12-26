@@ -22,6 +22,9 @@ PAGES = {
     "learn": (None, "Learn"),
     "move": (None, "Move"),
     "session": (None, "Practice"),
+    "together": (None, "Practise with family"),
+    "residence": (None, "Big screen for a residence"),
+    "sheet": (None, "Sheet for a group leader"),
     "recall": (None, "What comes next?"),
     "program": (None, "Programs"),
     "journal": ("user", "Journal"),
@@ -63,6 +66,15 @@ def _form(name):
     if name == "session":
         from .Pages.Session import Session
         return Session
+    if name == "together":
+        from .Pages.Together import Together
+        return Together
+    if name == "residence":
+        from .Pages.Residence import Residence
+        return Residence
+    if name == "sheet":
+        from .Pages.Sheet import Sheet
+        return Sheet
     if name == "recall":
         from .Pages.Recall import Recall
         return Recall
@@ -125,7 +137,7 @@ def show():
         name, args = "home", []
     if asked and asked != name:
         window.history.replaceState(None, "", href(name, *args))  # page and address agree after a redirect
-    window.document.title = title_for(name, args) + " · " + APP_NAME
+    window.document.title = window.TC.t(title_for(name, args)) + " · " + APP_NAME
     window.UI_READY = False
     old = _r["page"]
     if old is not None and hasattr(old, "leave"):

@@ -10,6 +10,7 @@ YT_VIDEO = "pfUc2Z866qQ"
 # The step-by-step how-to video (APP_MAKER/youtube/watch_both.py), the second frame in the Watch section.
 YT_HOWTO = "yYn-HzAhAdY"
 CYCLE = ["clouds", "horse-mane", "crane", "heel-kick", "single-whip", "snake-rooster"]
+CYCLE_SIT = ["clouds", "horse-mane", "crane", "archer", "single-whip", "heavens"]  # on the chair: moves that keep their name
 
 # the five moments of a morning: (standing, on a chair, camera angle)
 PHASES = [("wuji", "s-arrive", 20), ("heavens", "waist", 28), ("armpits", "neck-sides", 18), ("clouds", "clouds", 24), ("holdtree", "holdtree", 40)]
@@ -33,19 +34,47 @@ class Landing(LandingTemplate):
         self._tick = self._next  # one Python callable for every setTimeout
         self.dom_nodes["yt_cover"].addEventListener("click", self._play)
         self.dom_nodes["yt_cover_howto"].addEventListener("click", self._play_howto)
+        self._sit = bool(tc.prefs().get("chair"))
         self._caption()
-        self._phase, self._sit = 0, False
+        self._phase = 0
+        self._hero()
         self._show_phase()
         self.programs.items = program_rows()
         window.TC.chain(self.dom_nodes["chain"], window.JSON.parse('{"1":3,"2":3,"3":3,"4":2,"5":2,"6":1}'), {"at": 7})
         if lifetime.gate_on():
-            self.free_text.text = ("The guided mornings, every seated session, the lymph flow and all the moves are free, with no ads and "
-                                   "no subscription. The long programs and the memory drill for the whole form come with lifetime "
-                                   "access: one payment of $%g, and they stay yours." % lifetime.status().get("price", 29))
+            self.free_text.text = ("The guided mornings, every session on a chair or in French, the lymph flow and all the moves are free, with no "
+                                   "ads and no subscription. The long programs, the memory drill for the whole form and a residence's weekly "
+                                   "timetable come with lifetime access: one payment of $%g, and they stay yours." % lifetime.status().get("price", 29))
         c = state.call_quiet("get_circle")
         if c and c.get("count"):
             self.circle_label.text = state.plural(c["count"], "person", "people") + " practised today"
             self.circle_box.visible = True
+
+    def _now(self):
+        cycle = CYCLE_SIT if self._sit else CYCLE
+        return cycle[self._i % len(cycle)]
+
+    def _hero(self):
+        for b, on in ((self.h_stand_button, not self._sit), (self.h_sit_button, self._sit)):
+            b.role = ["seg", "on"] if on else ["seg"]
+            state.set_control_attr(b, "aria-pressed", "true" if on else "false")
+        self.hero.seated = self._sit
+        self.hero_begin_text.text = "Begin 7 minutes on a chair" if self._sit else "Begin 7 minutes now"
+
+    def _hero_sit(self, on):
+        self._sit = on
+        tc.set_prefs({"chair": on})
+        self._hero()
+        self.hero.set_move(self._caption()[0])
+        self._show_phase()
+
+    @handle("h_stand_button", "click")
+    def h_stand_button_click(self, **event_args):
+        self._hero_sit(False)
+
+    @handle("h_sit_button", "click")
+    def h_sit_button_click(self, **event_args):
+        self._hero_sit(True)
 
     def _show_phase(self):
         stand, seat, yaw = PHASES[self._phase]
@@ -65,13 +94,11 @@ class Landing(LandingTemplate):
 
     @handle("stand_button", "click")
     def stand_button_click(self, **event_args):
-        self._sit = False
-        self._show_phase()
+        self._hero_sit(False)
 
     @handle("sit_button", "click")
     def sit_button_click(self, **event_args):
-        self._sit = True
-        self._show_phase()
+        self._hero_sit(True)
 
     def _look(self, yaw, button):
         self.hero.view(yaw, 6 if yaw == 0 else 11)
@@ -92,7 +119,7 @@ class Landing(LandingTemplate):
         self._look(180, self.v_back)
 
     def _caption(self):
-        mid = CYCLE[self._i % len(CYCLE)]
+        mid = self._now()
         m = tc.move(mid) or {}
         self.cap_seal.text = (m.get("zh") or "")[:1]
         self.cap_name.text = m.get("name") or ""
@@ -102,7 +129,7 @@ class Landing(LandingTemplate):
     @handle("", "show")
     def _on_show(self, **event_args):
         self._shown = True
-        self.hero.set_move(CYCLE[self._i % len(CYCLE)])
+        self.hero.set_move(self._now())
         self._schedule()
 
     @handle("", "hide")
@@ -113,7 +140,7 @@ class Landing(LandingTemplate):
             self._timer = None
 
     def _schedule(self):
-        mid = CYCLE[self._i % len(CYCLE)]
+        mid = self._now()
         if self._timer:
             window.clearTimeout(self._timer)
         self._timer = window.setTimeout(self._tick, max(8000, (tc.move(mid) or {}).get("loop", 8) * 1000))

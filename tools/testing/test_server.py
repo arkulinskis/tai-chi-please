@@ -215,6 +215,82 @@ ok(call("demo_load"))
 assert len(T.sessions.search(is_demo=True)) == n_demo, "reloading replaces the demo instead of doubling it"
 assert call("admin_overview")["sessions"] == n_demo + 5
 
+# ---------------------------------------------------------------------------------- settings of round 2: chair, teacher, language, timetable
+as_user(ana)
+p = ok(call("save_prefs", {"chair": True, "stand": "back", "lang": "fr"}))["prefs"]
+assert p["chair"] is True and p["stand"] == "back" and p["lang"] == "fr"
+p = ok(call("save_prefs", {"stand": "sideways", "lang": "xx"}))["prefs"]
+assert p["stand"] == "face" and p["lang"] == "en", "unknown values fall back"
+slot = {"day": 2, "time": "10:30", "what": "seated/10"}
+assert ok(call("save_prefs", {"timetable": [slot]}))["prefs"]["timetable"] == [slot]
+for wrong in ("x", [slot, 3], [dict(slot, day=7)], [dict(slot, day=True)], [dict(slot, time="25:00")], [dict(slot, what="brocades")], [dict(slot, time="10:%02d" % i) for i in range(30)]):
+    bad(call("save_prefs", {"timetable": wrong}), wrong)
+real_unlocked = M["Lifetime"].unlocked
+M["Lifetime"].unlocked = lambda *a, **k: False
+bad(call("save_prefs", {"timetable": [slot, dict(slot, day=4)]}), "a week needs lifetime access")
+M["Lifetime"].unlocked = lambda *a, **k: True
+assert len(ok(call("save_prefs", {"timetable": [slot, dict(slot, day=0)]}))["prefs"]["timetable"]) == 2
+M["Lifetime"].unlocked = lambda *a, **k: False
+assert len(ok(call("save_prefs", {"timetable": [slot, dict(slot, day=1)]}))["prefs"]["timetable"]) == 2, "times that are there can still be changed"
+M["Lifetime"].unlocked = real_unlocked
+
+# ---------------------------------------------------------------------------------- instructor checks: only an admin, only with a name and consent
+good = {"name": "Test Person", "qualification": "Test qualification", "day": now.date().isoformat(), "consent": True, "items": [{"key": "crane", "fingerprint": "abcd1234"}, {"key": "crane+", "fingerprint": "beef"}]}
+as_user(None)
+assert call("get_move_reviews") == [] and denied("admin_save_reviews", good)
+as_user(ana)
+assert denied("admin_save_reviews", good) and denied("admin_remove_review", "crane")
+as_user(admin)
+for wrong in (None, dict(good, consent=False), dict(good, consent="yes"), dict(good, name=""), dict(good, qualification=" "), dict(good, day="2999-01-01"), dict(good, day="soon"), dict(good, items=[]), dict(good, items=[{"key": "../x", "fingerprint": "ab12"}]), dict(good, items=[{"key": "crane"}])):
+    bad(call("admin_save_reviews", wrong), wrong)
+assert ok(call("admin_save_reviews", good))["count"] == 2 and ok(call("admin_save_reviews", dict(good, name="Second Person", items=good["items"][:1])))["count"] == 1
+as_user(None)
+revs = {r["key"]: r for r in call("get_move_reviews")}
+assert set(revs) == {"crane", "crane+"} and revs["crane"]["name"] == "Second Person" and set(revs["crane"]) == {"key", "name", "qualification", "day", "fingerprint"}
+as_user(admin)
+ok(call("admin_remove_review", "crane"))
+bad(call("admin_remove_review", "crane"))
+
+# ---------------------------------------------------------------------------------- practising with family
+steps = [{"id": "wuji", "secs": 30, "offset": 0, "label": ""}, {"id": "s-press", "secs": 40, "seated": True, "instead": "heel-kick", "label": "13. Kick", "side": 1, "evil": "<x>"}]
+as_user(ana)
+bad(call("together_create", "", "morning", "7", steps)); bad(call("together_create", "Ana", "nope", "7", steps)); bad(call("together_create", "Ana", "morning", "7 <b>", steps))
+for wrong in ("x", [], [{"id": "wuji"}], [{"id": "WU JI", "secs": 30}], [{"id": "wuji", "secs": 9999}], steps * 40):
+    bad(call("together_create", "Ana", "morning", "7", wrong), wrong)
+M["Lifetime"].unlocked = lambda *a, **k: False
+bad(call("together_create", "Ana", "brocades", "", steps)); bad(call("together_create", "Ana", "program", "form24.5", steps))
+ok(call("together_create", "Ana", "program", "chair7.4", steps))
+M["Lifetime"].unlocked = real_unlocked
+r = ok(call("together_create", "Ana ana@example.com Lopez", "morning", "7", steps))
+code, host = r["code"], r["token"]
+assert len(code) == 12 and r["room"]["state"] == "wait" and r["room"]["homes"] == [{"name": "Ana", "here": True, "me": True, "host": True}]
+assert "evil" not in r["session"]["steps"][1] and r["session"]["steps"][1]["instead"] == "heel-kick"
+as_user(None)
+look = ok(call("together_look", code))
+assert look["host"] == "Ana" and "homes" not in look and "token" not in json.dumps(look)
+bad(call("together_look", "aaaaaaaaaaaa")); bad(call("together_look", {"x": 1})); bad(call("together_poll", code, "guess")); bad(call("together_set", code, "guess", "run", 0)); bad(call("together_poll", code, None))
+g = ok(call("together_join", code, "leo@example.com"))
+assert [h["name"] for h in g["room"]["homes"]] == ["Ana", "leo"], "an address is never shown"
+assert "@" not in json.dumps(g) and host not in json.dumps(g), "no address and no one else's key"
+bad(call("together_join", code, "  "))
+run = ok(call("together_set", code, g["token"], "run", 0))["room"]
+assert run["state"] == "run" and 5000 < run["t0"] - run["now"] <= 6000
+bad(call("together_set", code, g["token"], "dance", 0)); bad(call("together_set", code, g["token"], "run", -4)); bad(call("together_set", code, g["token"], "run", "NaN"))
+assert ok(call("together_set", code, host, "pause", 12.5))["room"]["pos"] == 12.5
+for i in range(4):
+    ok(call("together_join", code, "Home%d" % i))
+bad(call("together_join", code, "Seventh"))
+ok(call("together_leave", code, host))
+assert "Ana" not in [h["name"] for h in ok(call("together_poll", code, g["token"]))["room"]["homes"]]
+room = T.together_rooms.get(code=code)
+room["expires"] = now - dt.timedelta(minutes=1)
+bad(call("together_poll", code, g["token"])); bad(call("together_look", code))
+r2 = ok(call("together_create", "Bo", "seated", "10", steps))
+assert T.together_rooms.get(code=code) is None and "leo" not in [p["name"] for p in T.together_people.search()], "names go with the link"
+ok(call("together_leave", r2["code"], r2["token"]))
+bad(call("together_look", r2["code"]))
+ok(call("together_leave", r2["code"], r2["token"]))
+
 # ---------------------------------------------------------------------------------- Privacy & Terms
 if "legal_server" in M:
     as_user(ana)
@@ -225,7 +301,8 @@ if "legal_server" in M:
 
 # ---------------------------------------------------------------------------------- every callable is covered by a permission check
 # A callable that changes data without require_user / a C.require_* check is a security hole. List the public ones here.
-PUBLIC = {"log_client_error", "session_ping", "get_me", "submit_feedback", "get_circle", "legal_state", "legal_accept", "lifetime_status", "lifetime_confirm"}
+PUBLIC = {"log_client_error", "session_ping", "get_me", "submit_feedback", "get_circle", "legal_state", "legal_accept", "lifetime_status", "lifetime_confirm",
+          "get_move_reviews", "together_create", "together_look", "together_join", "together_poll", "together_set", "together_leave"}
 for name, (f, need) in sorted(anvil.server.CALLABLES.items()):
     if name in PUBLIC:
         continue

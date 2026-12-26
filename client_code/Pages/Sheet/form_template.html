@@ -1,0 +1,28 @@
+<div class="ui nd-tc-page nd-tc-sheet">
+  <div class="nd-tc-noprint nd-tc-sheettop">
+    <a class="ui-btn ghost sm" href="#practice" anvil:name="back_link"><i class="ic ic-back"></i>Back to the session</a>
+    <anvil-component type="DropDown" name="what_box"></anvil-component>
+    <div class="ui-seg" role="group" aria-label="Standing or on a chair" anvil:name="pos_seg">
+      <anvil-component type="Button" name="stand_button" prop:text="Standing" prop:role='["seg"]'></anvil-component>
+      <anvil-component type="Button" name="sit_button" prop:text="On a chair" prop:role='["seg"]'></anvil-component>
+    </div>
+    <div class="ui-seg" role="group" aria-label="Language">
+      <anvil-component type="Button" name="en_button" prop:text="English" prop:role='["seg"]'></anvil-component>
+      <anvil-component type="Button" name="fr_button" prop:text="Français" prop:role='["seg"]'></anvil-component>
+    </div>
+    <anvil-component type="Button" name="print_button" prop:text="Print" prop:role='["btn", "btn-primary", "ic-print"]'></anvil-component>
+  </div>
+  <article>
+    <header>
+      <anvil-component type="Label" name="title" prop:role='["ss-done-title"]'></anvil-component>
+      <anvil-component type="Label" name="meta" prop:role='["nd-tc-lead"]'></anvil-component>
+      <anvil-component type="Label" name="checked" prop:role='["nd-tc-checked"]'></anvil-component>
+    </header>
+    <section class="nd-tc-before">
+      <div><h2>Before you begin</h2><ul><li>Steady chairs without wheels, one arm's length apart, nothing on the floor.</li><li>Ask people to do less than they can. Nobody has to finish.</li><li>Say it aloud: if anything hurts, or you feel dizzy, stop and rest.</li></ul></div>
+      <div><h2>Stop the group and get help if someone</h2><ul><li>has pain or pressure in the chest, or trouble breathing</li><li>feels faint, or suddenly unwell</li><li>falls. In Canada call 9-1-1; elsewhere, the local emergency number.</li></ul></div>
+    </section>
+    <div class="nd-tc-steps"><anvil-component type="RepeatingPanel" name="steps" prop:item_template="Tai_Chi_Please.Items.SheetStep" prop:role='["contents"]'></anvil-component></div>
+    <footer class="fine-print"><p>You face the group: when you say left, move your right side, and you become their mirror.</p><p>taichiplease.arvifun.com</p></footer>
+  </article>
+</div>

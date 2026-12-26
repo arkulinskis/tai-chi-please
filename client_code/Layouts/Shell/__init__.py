@@ -5,7 +5,7 @@ import anvil.js
 from anvil.js import window
 
 from ._anvil_designer import ShellTemplate
-from ... import auth, lifetime, router, state
+from ... import auth, lifetime, router, state, tc
 
 THEMES = ["auto", "light", "dark"]
 
@@ -49,7 +49,13 @@ class Shell(ShellTemplate):
             self.menu_email.text = me.get("email") or ""
             self.admin_link.visible = bool(me.get("is_admin"))
             self.lifetime_link.visible = lifetime.gate_on()
+        self.lang_button.text = "English" if tc.lang() == "fr" else "Français"
         self._show_theme()
+
+    @handle("lang_button", "click")
+    def lang_button_click(self, **event_args):
+        tc.set_lang("en" if tc.lang() == "fr" else "fr")
+        router.show()
 
     # ---- account menu
     @handle("avatar_button", "click")

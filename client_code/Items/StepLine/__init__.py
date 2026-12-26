@@ -13,3 +13,6 @@ class StepLine(StepLineTemplate):
 
     def light(self, on):
         self.row.classes["on"] = bool(on)
+
+    def say(self, text):
+        self.text.text = text

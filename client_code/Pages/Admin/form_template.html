@@ -5,6 +5,7 @@
       <nav class="ui-tabs">
         <a href="#admin/overview" anvil:name="tab_overview"><i class="ic ic-grid"></i>Overview</a>
         <a href="#admin/practice" anvil:name="tab_practice"><i class="ic ic-bamboo"></i>Practice</a>
+        <a href="#admin/instructor" anvil:name="tab_instructor"><i class="ic ic-check"></i>Instructor</a>
         <a href="#admin/feedback" anvil:name="tab_feedback"><i class="ic ic-inbox"></i>Feedback</a>
         <a href="#admin/users" anvil:name="tab_users"><i class="ic ic-users"></i>Users</a>
         <a href="#admin/demo" anvil:name="tab_demo"><i class="ic ic-database"></i>Demo data</a>
@@ -34,6 +35,19 @@
             <anvil-component type="Label" name="p_imports" prop:role='["fine-print", "ad-imports"]'></anvil-component>
           </div>
         </div>
+      </div>
+
+      <div anvil:name="instructor_part" class="nd-tc-desk">
+        <p class="nd-tc-lead">Every move says "Not yet checked by an instructor" until a real person has checked it. Record a check here only after they did, with the name and qualification they want shown. When a move's words or poses change later, its badge goes away by itself.</p>
+        <anvil-component type="Label" name="i_count" prop:role='["strong"]'></anvil-component>
+        <div class="nd-tc-add">
+          <label class="ui-field"><span>Instructor's full name</span><anvil-component type="TextBox" name="i_name"></anvil-component></label>
+          <label class="ui-field"><span>Qualification</span><anvil-component type="TextBox" name="i_qual"></anvil-component></label>
+          <label class="ui-field"><span>Checked on</span><anvil-component type="TextBox" name="i_day"></anvil-component></label>
+        </div>
+        <anvil-component type="CheckBox" name="i_consent" prop:text="They checked these moves themselves and agree to be named on the site"></anvil-component>
+        <div class="ui-row"><anvil-component type="Button" name="i_save" prop:text="Record the check" prop:role='["btn", "btn-primary", "ic-check"]'></anvil-component><anvil-component type="Button" name="i_all" prop:text="Tick all" prop:role='["btn", "btn-sm"]'></anvil-component><a href="#sheet/full24" class="small">Sheets to hand to the instructor</a></div>
+        <div class="nd-tc-revs"><anvil-component type="RepeatingPanel" name="i_rows" prop:item_template="Tai_Chi_Please.Items.ReviewRow" prop:role='["contents"]'></anvil-component></div>
       </div>
 
       <div anvil:name="feedback_part">

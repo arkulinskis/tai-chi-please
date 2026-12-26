@@ -44,7 +44,7 @@ class Stage(StageTemplate):
         """Show another move (keeps the camera, mirror and trails)."""
         self._o["move"] = move_id
         if self.fig is not None and window.TC.moveKeys(move_id):
-            self.fig.setKeys(window.TC.moveKeys(move_id))
+            self.fig.setKeys(window.TC.keysFor(move_id, bool(self._o["seated"])))
             if self._o["still"]:
                 self.fig.time(window.TC.heroTime(move_id))
             elif play:
@@ -64,6 +64,8 @@ class Stage(StageTemplate):
             self.fig.gentle(bool(value))
         if name == "seated" and self.fig is not None:
             self.fig.seated(bool(value))
+            if self._o["move"]:
+                self.set_move(self._o["move"])
 
     @property
     def move(self):

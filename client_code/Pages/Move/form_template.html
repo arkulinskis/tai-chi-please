@@ -17,7 +17,6 @@
               <anvil-component type="Button" name="v3" prop:text="Back" prop:role='["seg"]'></anvil-component>
             </div>
             <anvil-component type="Button" name="speed_button" prop:text="1×" prop:role='["btn", "btn-sm"]'></anvil-component>
-            <anvil-component type="Button" name="mirror_button" prop:text="Mirror" prop:role='["btn", "btn-ghost", "btn-icon", "ic-mirror"]'></anvil-component>
             <anvil-component type="Button" name="trails_button" prop:text="Hand trails" prop:role='["btn", "btn-ghost", "btn-icon", "ic-trail"]'></anvil-component>
           </div>
         </div>
@@ -40,6 +39,11 @@
             <anvil-component type="RepeatingPanel" name="badges" prop:item_template="Tai_Chi_Please.Items.Badge" prop:role='["contents"]'></anvil-component>
           </div>
           <anvil-component type="Label" name="about" prop:role='["body"]'></anvil-component>
+            <div class="ui-seg" anvil:name="pos_seg" role="group" aria-label="Standing or on a chair">
+              <anvil-component type="Button" name="stand_button" prop:text="Standing" prop:role='["seg"]'></anvil-component>
+              <anvil-component type="Button" name="sit_button" prop:text="On a chair" prop:role='["seg"]'></anvil-component>
+            </div>
+          <anvil-component type="Label" name="instead" prop:role='["nd-tc-chair-note"]'></anvil-component>
           <div class="mv-modes">
             <div class="ui-seg" role="group" aria-label="How the teacher moves">
               <anvil-component type="Button" name="flow_button" prop:text="Flow" prop:role='["seg", "on"]'></anvil-component>
@@ -56,6 +60,7 @@
             <a class="ui-btn primary" href="#session/move/commence" anvil:name="practise_link"><i class="ic ic-play"></i>Practise it, 3 minutes</a>
             <a class="ui-btn" href="#session/lymph" anvil:name="lymph_link">The full lymph flow</a>
           </div>
+          <p class="nd-tc-foot"><span anvil:name="review_box"><i class="ic ic-info"></i><anvil-component type="Label" name="review_text" prop:role='["inline"]'></anvil-component></span></p>
           <div class="mv-nav">
             <a href="#move" anvil:name="prev_link"><small>Previous</small><anvil-component type="Label" name="prev_name" prop:role='["strong"]'></anvil-component></a>
             <span anvil:name="prev_gap"></span>

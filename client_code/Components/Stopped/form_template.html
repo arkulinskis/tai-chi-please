@@ -1,0 +1,34 @@
+---
+custom_component: true
+events:
+- {name: go_on, description: "Go on gently"}
+- {name: finish, description: "Finish here"}
+- {name: leave, description: "Leave without keeping it"}
+---
+<div class="nd-tc-stopped">
+  <div>
+    <anvil-component type="Label" name="title" prop:text="You stopped. Good." prop:role='["ss-done-title"]'></anvil-component>
+    <p class="nd-tc-lead">Sit down if you can, and breathe out slowly. There is nothing to finish.</p>
+    <div class="ui-row">
+      <anvil-component type="Button" name="finish_button" prop:text="Finish here" prop:role='["btn", "btn-primary", "btn-lg", "ic-check"]'></anvil-component>
+      <anvil-component type="Button" name="on_button" prop:text="Go on gently" prop:role='["btn", "btn-lg", "ic-play"]'></anvil-component>
+      <anvil-component type="Button" name="leave_button" prop:text="Leave without keeping it" prop:role='["btn", "btn-ghost"]'></anvil-component>
+    </div>
+    <p class="muted">If something keeps hurting, or this happens again, talk to your doctor before the next session.</p>
+  </div>
+  <div class="nd-tc-help">
+    <h2>Get medical help now if</h2>
+    <ul>
+      <li>you have pain or pressure in the chest, or pain spreading to the arm, neck, jaw or shoulders</li>
+      <li>you have trouble breathing</li>
+      <li>you feel faint, very weak or suddenly unwell, or it does not pass with rest</li>
+      <li>you fell, or hit your head</li>
+    </ul>
+    <p><b>In Canada call 9-1-1. Elsewhere, call your local emergency number. Tell someone near you.</b></p>
+    <a class="ui-btn nd-tc-911" href="tel:911">Call 9-1-1</a>
+    <p>Not urgent, but unsure? In Québec, a nurse answers at 811, day and night.</p>
+    <p class="fine-print nd-tc-src nd-tc-en"><a href="https://www.canada.ca/en/public-health/services/diseases/heart-health/heart-attack.html" target="_blank" rel="noopener">Heart attack, warning signs (Government of Canada)</a><br><a href="https://www.quebec.ca/en/health/health-system-and-services/service-organization/primary-care-health-and-social-services/when-go-emergency-room" target="_blank" rel="noopener">When to go to the emergency room (Québec)</a></p>
+    <p class="fine-print nd-tc-src nd-tc-fr"><a href="https://www.canada.ca/fr/sante-publique/services/maladies/sante-coeur/crise-cardiaque.html" target="_blank" rel="noopener">Heart attack, warning signs (Government of Canada)</a><br><a href="https://www.quebec.ca/sante/systeme-et-services-de-sante/organisation-des-services/services-de-sante-et-services-sociaux-de-premiere-ligne/quand-consulter-a-lurgence" target="_blank" rel="noopener">When to go to the emergency room (Québec)</a></p>
+    <p class="fine-print">General information, not a diagnosis. We keep no record of why you stopped.</p>
+  </div>
+</div>

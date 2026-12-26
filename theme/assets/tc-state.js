@@ -6,12 +6,30 @@
 (function () {
   'use strict';
   var TC = window.TC;
-  TC.PREF_DEFAULTS = { minutes: 15, time: '07:00', voice: true, bell: true, wind: false, music: true, mirror: false, trails: true, circle: false, gentle: false, rhythm: 5 };
+  TC.PREF_DEFAULTS = { minutes: 15, time: '07:00', voice: true, bell: true, wind: false, music: true, trails: true, circle: false, gentle: false, rhythm: 5, chair: false, stand: 'face', lang: 'en' };
+  TC.setLang = function (l) { TC.lang = l === 'fr' ? 'fr' : 'en'; document.documentElement.lang = TC.lang === 'fr' ? 'fr-CA' : 'en'; };
   TC.prefs = function () {
     var p = {}, k, l = TC.local.prefs();
     for (k in TC.PREF_DEFAULTS) p[k] = TC.PREF_DEFAULTS[k];
     for (k in l) p[k] = l[k];
     return p;
+  };
+  TC.setLang(TC.prefs().lang);
+  /* Tomorrow at the same time: one calendar file, once, with the two-minute day behind the link. */
+  TC.tomorrowICS = function (time) {
+    var d = new Date(), pad = function (n) { return ('0' + n).slice(-2); }, fr = TC.lang === 'fr', t = /^(\d\d):(\d\d)$/.exec(time || '');
+    d.setDate(d.getDate() + 1);
+    var hm = t ? t[1] + t[2] : pad(d.getHours()) + pad(Math.floor(d.getMinutes() / 5) * 5), day = d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate());
+    var url = location.origin + location.pathname + '#session/morning/2', name = fr ? 'Tai-chi\\, deux minutes suffisent' : 'Tai chi\\, two minutes is enough';
+    var fold = function (l) { return l.replace(/(.{60})(?=.)/g, '$1\r\n '); };
+    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Tai Chi Please//Same time tomorrow//EN', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT', 'UID:taichiplease-' + day + 'T' + hm + '@taichiplease',
+      'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''), 'DTSTART:' + day + 'T' + hm + '00', 'DURATION:PT10M', 'SUMMARY:' + name,
+      'DESCRIPTION:' + (fr ? 'La journ\u00e9e de deux minutes compte autant : ' : 'A two-minute day counts just as much: ') + url, 'URL:' + url,
+      'BEGIN:VALARM', 'TRIGGER:PT0M', 'ACTION:DISPLAY', 'DESCRIPTION:' + name, 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].map(fold).join('\r\n') + '\r\n';
+  };
+  TC.tomorrow = function (time) {
+    var u = URL.createObjectURL(new Blob([TC.tomorrowICS(time)], { type: 'text/calendar' }));
+    TC.saveFile(u, 'tai-chi-tomorrow.ics'); setTimeout(function () { URL.revokeObjectURL(u); }, 2000);
   };
   /* A daily calendar event at the chosen time, so the phone's own calendar does the reminding. */
   TC.downloadReminder = function (time, minutes) {
@@ -141,11 +159,12 @@
     out.push('<g transform="translate(904 92)"><rect width="88" height="88" rx="16" fill="' + PC.seal + '"/>' +
       '<text x="44" y="62" text-anchor="middle" font-family="' + ZH + '" font-size="56" fill="#fff">好</text></g>');
     var mv = TC.MOVE[move];
-    out.push('<text x="88" y="672" font-family="' + SANS + '" font-size="26" font-weight="600" fill="#fff" opacity=".92" style="paint-order:stroke" stroke="rgba(20,32,25,.35)" stroke-width="4">' + xesc(mv.name) + '</text>');
+    out.push('<text x="88" y="672" font-family="' + SANS + '" font-size="26" font-weight="600" fill="#fff" opacity=".92" style="paint-order:stroke" stroke="rgba(20,32,25,.35)" stroke-width="4">' + xesc(TC.moveFor({ id: move }).name) + '</text>');
     // date + name
-    var head = (o.name ? o.name + '\u2019s morning \u00b7 ' : 'This morning \u00b7 ') + (o.dateText || '');
+    var fr = TC.lang === 'fr', head = (fr ? (o.name ? o.name + ' \u00b7 ' : 'Ce matin \u00b7 ') : o.name ? o.name + '\u2019s morning \u00b7 ' : 'This morning \u00b7 ') + (o.dateText || '');
     out.push('<text x="72" y="776" font-family="' + SANS + '" font-size="30" font-weight="600" fill="' + PC.muted + '">' + xesc(head) + '</text>');
     // the thought
+    if (fr && o.thought) o.thought = o.thought.map(TC.t);
     var th = o.thought || ['Seek stillness in movement.', 'from the tai chi classics'];
     var size = 50, lh = 64, lines = wrap('\u201c' + th[0] + '\u201d', 34);
     if (lines.length > 3) { size = 42; lh = 54; lines = wrap('\u201c' + th[0] + '\u201d', 41); }
@@ -160,11 +179,11 @@
     var grove = TC.grove(o.days || [], 28).replace('<svg class="tc-grove"', '<svg x="60" y="1096" width="420" height="128" preserveAspectRatio="xMinYMax meet" class="tc-grove"');
     out.push(grove);
     var n = Math.max(1, o.mornings || 1), mins = Math.max(1, Math.round(o.minutes || 0));
-    out.push('<text x="1008" y="1168" text-anchor="end" font-family="' + SERIF + '" font-size="66" font-weight="700" fill="' + PC.brand + '">' + n + ' ' + (n === 1 ? 'morning' : 'mornings') + '</text>');
-    out.push('<text x="1008" y="1214" text-anchor="end" font-family="' + SANS + '" font-size="30" fill="' + PC.muted + '">' + mins + ' min of tai chi today</text>');
+    out.push('<text x="1008" y="1168" text-anchor="end" font-family="' + SERIF + '" font-size="66" font-weight="700" fill="' + PC.brand + '">' + n + ' ' + (fr ? (n === 1 ? 'matin' : 'matins') : n === 1 ? 'morning' : 'mornings') + '</text>');
+    out.push('<text x="1008" y="1214" text-anchor="end" font-family="' + SANS + '" font-size="30" fill="' + PC.muted + '">' + mins + (fr ? ' min de tai-chi aujourd\u2019hui' : ' min of tai chi today') + '</text>');
     // the invitation
     out.push('<path d="M72 1250H1008" stroke="' + PC.line + '" stroke-width="2"/>');
-    out.push('<text x="72" y="1300" font-family="' + SANS + '" font-size="30" fill="' + PC.ink + '">Try a 7-minute morning: <tspan font-weight="700" fill="' + PC.brand + '">' + xesc(o.host || 'taichiplease.arvifun.com') + '</tspan></text>');
+    out.push('<text x="72" y="1300" font-family="' + SANS + '" font-size="30" fill="' + PC.ink + '">' + (fr ? 'Essayez un matin de 7 minutes : ' : 'Try a 7-minute morning: ') + '<tspan font-weight="700" fill="' + PC.brand + '">' + xesc(o.host || 'taichiplease.arvifun.com') + '</tspan></text>');
     out.push('<text x="1008" y="1300" text-anchor="end" font-family="' + SERIF + '" font-size="30" font-weight="700" fill="' + PC.accent + '">Tai Chi Please</text>');
     out.push('</svg>');
     return out.join('');

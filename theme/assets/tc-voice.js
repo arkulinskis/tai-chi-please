@@ -11,30 +11,45 @@
   TC.CUES = {
     welcome: 'Good morning. Stand tall, soften your knees, and let your breathing slow down.',
     welcomeSeat: 'Good morning. Sit tall, let your shoulders soften, and let your breathing slow down.',
+    hello: 'Welcome. Stand tall, soften your knees, and let your breathing slow down.',
+    helloSeat: 'Welcome. Sit tall, let your shoulders soften, and let your breathing slow down.',
+    safety: 'If anything hurts, or you feel dizzy, stop and rest. Stopping is part of the practice.',
+    stopped: 'We stop here. Sit down and breathe gently. That was a good decision.',
+    soon: 'We begin in one minute. Find a steady chair, and put both feet on the floor.',
     on: 'Spoken guidance is on. I will talk you through each move.',
     side: 'Now the same on the other side.',
     last: 'And now, the last move.',
     in: 'Breathe in.',
     out: 'Breathe out.',
-    closing: 'That is your practice for this morning. Well done. Take a moment to notice how you feel.'
+    closing: 'That is your practice for this morning. Well done. Take a moment to notice how you feel.',
+    closingDay: 'That is your practice for today. Well done. Take a moment to notice how you feel.'
+  };
+  /* Every line one composed session can say. */
+  TC.sessionLines = function (S) {
+    var seat = S.steps[0].seated, out = ['welcome', 'welcomeSeat', 'hello', 'helloSeat', 'safety', 'stopped', 'soon', 'side', 'last', 'in', 'out', 'closing', 'closingDay'].filter(function (k) { return !/^(welcome|hello)/.test(k) || /Seat/.test(k) === !!seat; }).map(TC.cue);
+    S.steps.forEach(function (s) { var m = TC.moveFor(s); out.push(TC.introLine(m)); out = out.concat(m.steps.slice(1), m.tip || []); });
+    return out;
   };
   /* What the teacher says when a move starts: its name and the first step. */
   TC.introLine = function (m) { return m.name + '. ' + m.steps[0]; };
-  TC.voiceLines = function () {
-    var out = Object.keys(TC.CUES).map(function (k) { return TC.CUES[k]; });
+  TC.voiceLines = function (lang) {
+    lang = lang || 'en';
+    var C = lang === 'fr' ? TC.FR.cues : TC.CUES, out = Object.keys(C).map(function (k) { return C[k]; });
+    function add(st) {
+      var m = TC.moveFor(st, lang);
+      out.push(TC.introLine(m));
+      m.steps.slice(1).forEach(function (s) { out.push(s); });
+      if (m.tip) out.push(m.tip);
+    }
     TC.MOVES.forEach(function (m) {
-      out.push(TC.introLine(m));
-      m.steps.slice(1).forEach(function (s) { out.push(s); });
-      if (m.tip) out.push(m.tip);
+      add({ id: m.id });
+      if (m.cat !== 'seated' && !TC.CHAIR[m.id].to) add({ id: m.id, seated: true });
     });
-    TC.SEATED_IDS.forEach(function (id) {
-      var m = TC.moveFor({ id: id, seated: true });
-      out.push(TC.introLine(m));
-      m.steps.slice(1).forEach(function (s) { out.push(s); });
-      if (m.tip) out.push(m.tip);
-    });
+    // the whole form shows some moves one side at a time: their right-hand side has its own words
+    TC.FORM24.forEach(function (f) { if (f[4] === 2) { add({ id: f[3], side: 2 }); add({ id: TC.chairMove(f[3]), seated: true, side: 2 }); } });
     return out.filter(function (t, i) { return out.indexOf(t) === i; });
   };
+  TC.cue = function (k) { return (TC.lang === 'fr' && TC.FR.cues[k]) || TC.CUES[k]; };
   function fnv(s) {  // FNV-1a, the same in tools/make_voice.py
     var h = 0x811c9dc5;
     for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
@@ -42,21 +57,39 @@
   }
   TC.voiceFile = function (text) { return '_/theme/vo-' + fnv(VER + '|' + text) + '.mp3'; };
 
-  var cache = {}, queue = [], cur = null, lastEnd = 0;
+  var cache = {}, queue = [], cur = null, lastEnd = 0, KEEP = 'tc-voice-' + VER;
+  /* The bytes of one clip. Clips kept with TC.voice.keep() (big screen, family) come from this device, network or not. */
+  function clip(url) {
+    function net() { return fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }); }
+    if (!window.caches) return net();
+    return caches.match(url).then(function (r) { return r ? r.arrayBuffer() : net(); }, net);
+  }
   function load(text) {
     var url = TC.voiceFile(text), a = TC.audioCtx();
     if (!a) return Promise.resolve(null);
     if (!cache[url]) {
-      cache[url] = fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      cache[url] = clip(url)
         .then(function (b) { return new Promise(function (res, rej) { a.decodeAudioData(b, res, rej); }); })
         .catch(function () { delete cache[url]; return null; });
     }
     return cache[url];
   }
+  /* A slower voice at the same pitch: a media element does that, a buffer can't. */
+  function slow(url, buf, token, g) {
+    clip(url).then(function (b) {
+      if (cur !== token) return;
+      var el = new Audio(URL.createObjectURL(new Blob([b], { type: 'audio/mpeg' })));
+      el.preservesPitch = true; el.playbackRate = TC.voice.rate; el.volume = .95;
+      function over() { URL.revokeObjectURL(el.src); if (cur !== token) return; cur = null; lastEnd = Date.now(); if (!queue.length) TC.music.duck(false); setTimeout(pump, 700); }
+      token.src = { stop: function () { el.onended = el.onerror = null; el.pause(); } };
+      el.onended = over; el.onerror = over;
+      el.play().catch(over);
+    }, function () { if (cur === token) { cur = null; pump(); } });
+  }
   function pump() {
     if (cur || !queue.length) return;
-    var token = {}; cur = token;
-    load(queue.shift()).then(function (buf) {
+    var token = {}, line = queue.shift(), url = TC.voiceFile(line); cur = token;
+    load(line).then(function (buf) {
       if (cur !== token) return;
       if (!buf) { cur = null; pump(); return; }
       var a = TC.audioCtx(), src = a.createBufferSource(), g = a.createGain();
@@ -68,6 +101,7 @@
         setTimeout(function () { if (!cur && !queue.length) TC.music.duck(false); }, 600);
         setTimeout(pump, 450);  // a small breath between lines
       };
+      if (TC.voice.rate !== 1) { src.disconnect(); slow(url, buf, token, g); return; }
       token.src = src; src.start();
     });
   }
@@ -83,7 +117,18 @@
     },
     busy: function () { return !!cur || queue.length > 0; },
     quietFor: function () { return this.busy() ? 0 : Date.now() - lastEnd; },
-    preload: function (texts) { texts.forEach(function (t) { load(t); }); }
+    preload: function (texts) { texts.forEach(function (t) { load(t); }); },
+    rate: 1,  // .85 on the big screen
+    /* Fetch every line of a list of sessions now and keep it on this device. -> Promise of how many are ready */
+    keep: function (texts) {
+      if (!window.caches) return Promise.resolve(0);
+      var n = 0, urls = texts.map(TC.voiceFile).filter(function (u, i, a) { return a.indexOf(u) === i; });
+      return caches.open(KEEP).then(function (c) {
+        return urls.reduce(function (p, u) {
+          return p.then(function () { return c.match(u); }).then(function (hit) { return hit || c.add(u); }).then(function () { n++; }, function () {});
+        }, Promise.resolve());
+      }).then(function () { return n; }, function () { return n; });
+    }
   };
   TC.say = TC.voice.say;
   TC.hush = TC.voice.stop;
