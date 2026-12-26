@@ -13,7 +13,7 @@ Keep this list current: it is the first thing read before every change.
 (three.js, `theme/assets/tc-nd.js`; the SVG drawing stays as the first frame, the stills and the fallback without WebGL).
 Poses are keyframes (pelvis, waist turn, hand and foot targets); arms and legs are solved with inverse kinematics, the
 scene is projected with an orbiting camera and depth-sorted. Drag to look around; front / side / back / three-quarter views;
-mirror mode; 0.5x / 0.75x speed; golden hand trails. It stands in a bamboo forest backdrop (morning sun and mist in light
+facing you the teacher is a mirror image, seen from behind they stand the way you do, so left is always the learner's left; 0.5x / 0.75x speed; golden hand trails. It stands in a bamboo forest backdrop (morning sun and mist in light
 mode, moonlit grove in dark mode, swaying stalks).
 
 **For everyone (no account needed):**
@@ -22,7 +22,25 @@ mode, moonlit grove in dark mode, swaying stalks).
 - **Practice** (`#practice`): Morning flow 3/7/15/25 min (warm-up, qigong, lymph self-massage, your next form move, stillness),
   Lymph flow (9 min), Morning qigong (5 of the Eight Brocades), Form practice, the whole 24-step form, Build your own
   (pick any moves), and the morning thought (a Taoist / tai chi line that changes daily).
-- **On a chair** (`#session/seated/5`, `/10`; free): the whole practice sitting, with its own spoken words (SEATED_TEXT, TC.moveFor).
+- **On a chair** (free, round 2): every session, program and move seated, with one remembered switch (Standing / On a chair) on the
+  session page, Practice, Today, Landing and each move; `/chair` at the end of an address asks for it once. Own poses and words
+  (`tc-chair.js`: TC.CHAIR, keysFor, moveFor); a move with no safe seated form is replaced by a named other one ("Instead of ...").
+- **French** (round 2; button "Français", also in the session, sheet and big screen): all wording and voice, Québec, vous (`tc-fr.js`);
+  pages stay English in the code and `tc-words.js` translates them as they are drawn (`TC.missing()` lists what is still English).
+  Admin and the legal pages are English.
+- **Stop when it hurts** (round 2): a safety line before Begin, Stop always on screen (or Esc), then Components/Stopped: go on, finish,
+  or when to get medical help (Canada.ca and Québec.ca links). Nothing about the reason is asked or kept.
+- **The teacher faces me / has their back to me** (round 2): remembered; words and voice change hands on the second side.
+- **Camera check** (round 2, off by default; `tc-cam.js`): MediaPipe pose on the device, few cues, says when it can't tell. Nothing is sent.
+- **Practise with family** (`#together`; Pages/Together, `server_code/Family.py`): one link, up to 6 homes, the same session on the same
+  second, first names only, no video; the link and the names are deleted after 3 hours or when everyone has left.
+- **For a residence** (`#residence`; Pages/Residence, `tc-screen.js`): big screen with a clock, sessions that start by a weekly timetable,
+  slow voice, no menus, Esc leaves; the clips of the week stay on the device. One weekly time is free, the whole week is lifetime access.
+- **Sheet for a group leader** (`#sheet/<kind>/<arg>[/chair]`; Pages/Sheet, `tc-lead.js`): what to say, what to look out for, an easier
+  option per move, English or French, printable.
+- **Checked by an instructor** (round 2; Admin, Instructor; `Reviews.py`): every move says "Not yet checked by an instructor" until an admin
+  records a real person's check (name, qualification, date, consent). It lapses by itself when the move's words or poses change (TC.moveHash).
+- **Same time tomorrow** (done screen): one calendar file for tomorrow, made on the device.
 - **Programs** (`#program/<id>`; TC.PROGRAMS): First seven mornings and Seven mornings on a chair (free), The 24 steps in eight
   weeks (40), Eight Brocades (21), Quiet feet (14) (lifetime access from morning 2). No dates, so nothing is ever missed.
 - **What comes next?** (`#recall`; Pages/Recall): the order of the form, join by join, with a body cue for each of the 23 joins;
@@ -49,7 +67,7 @@ mode, moonlit grove in dark mode, swaying stalks).
 - **Move** (`#move/<id>`): one move up close, steps lighting up with the animation, Chinese name + pinyin, form step numbers,
   breath badge, "Practise it, 3 minutes", previous / next. **Feet first** (form moves, 2026-11-20): a top-down footprint map
   under the stage (numbered prints where the feet rest, the weighted foot filled = "full", the free one outlined = "empty",
-  a dot for the weight, "Weight: 70% on the L foot"), following the teacher live and flipping with Mirror. **Flow / One
+  a dot for the weight, "Weight: 70% on the L foot"), following the teacher live and swapping sides with the view. **Flow / One
   step at a time**: the teacher pauses before each new step; Next step or Space goes on. **Gentle today** switch.
 - **Guests:** sessions are kept in the browser (grove, streak and path work); they move into the account on sign-up.
 - Sign-up / sign-in, the feedback form, Privacy & Terms (`#legal`).
@@ -61,7 +79,7 @@ mode, moonlit grove in dark mode, swaying stalks).
   reminder (.ics download), recent sessions.
 - **Journal** (`#journal`): stats, month calendar of mornings, every session with feeling before -> after and a note;
   edit or delete.
-- **Profile:** practice settings (length, morning time, voice, bell, forest sound, mirror, trails, show my first name in the
+- **Profile:** practice settings (length, morning time, voice, bell, forest sound, on a chair, trails, show my first name in the
   morning circle), the calendar reminder, name, appearance, password reset.
 
 **For admins** (`#admin`; your admin email (App Secret `admin_emails`) becomes an admin on first sign-in):

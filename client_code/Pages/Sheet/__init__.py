@@ -17,6 +17,7 @@ class Sheet(SheetTemplate):
     def __init__(self, args=(), **properties):
         super().__init__(**properties)
         state.heading(self.title, 1)
+        state.set_control_attr(self.what_box, "aria-label", "Session")
         kind = args[0] if args else "seated"
         arg = args[1] if len(args) > 1 and args[1] != "-" else ("10" if not args else "")
         self._what, self._chair = kind + ("/" + arg if arg else ""), "chair" in args[2:3]

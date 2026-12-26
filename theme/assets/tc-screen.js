@@ -52,11 +52,12 @@
     return JSON.stringify(S);
   };
   TC.serverClock = function () {
-    var best = 1e9, shift = 0, at = 0, trips = [];
+    var best = 1e9, shift = 0, trips = [];
     return TC.clock = {
-      begin: function () { at = performance.now(); return Date.now(); },
+      begin: function () { return Date.now(); },
       end: function (sent, server) {
-        var trip = performance.now() - at;
+        var trip = Date.now() - sent;  // two asks can be on their way at once, so each brings its own start
+        if (trip < 0) return shift;
         trips.push(Math.round(trip));
         best += 4;  // an old answer slowly counts for less, so a clock that drifts is followed
         if (trip <= best) { best = trip; shift = server - (sent + trip / 2); }

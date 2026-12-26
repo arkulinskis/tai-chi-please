@@ -132,7 +132,7 @@ tools/                     check.py, assets.py, build_icons.py, make_icons.py, u
   threshold/scale, reach); easier versions of moves in `GENTLE_TIPS` (tc-moves.js, text only). Health wording stays
   modest: "move within comfort", "stop if anything hurts", "check with your doctor"; never promise results.
 - **Feet first** (2026-11-20): `TC.footprints` in tc-ui.js; the map is seen from above with forward up (teacher's left =
-  screen left, marked L); Mirror flips it and swaps L/R. Prints = keyframes where a foot's lift < 3.
+  screen left, marked L); the view from the front is a mirror image and swaps L/R. Prints = keyframes where a foot's lift < 3.
 - **Morning postcard** (2026-11-20): `TC.postcardSVG` in tc-state.js. SVG pictures can't use the page's CSS or web
   fonts: colours go in `PC` / `PC_CSS`, type uses system fonts; `var(--c-bg)` in TC.stage is replaced with a hex colour.
 - **Icon:** edit theme/assets/icon.svg, `python -I tools/make_icons.py`, then `python tools/assets.py`.
@@ -164,7 +164,12 @@ Sign-up keeps the tick box (`legal.consent_field()` in Pages/Auth). Feedback = P
 ## New Dawn (2026-12-25)
 
 - `tc-nd.js` = the 3D teacher (TC.teach3d) over TC.Figure, which stays the clock and the joints. `.tc-open` = a stage without a box.
-- A new or changed spoken line (moves, tips, SEATED_TEXT) needs `python tools/make_voice.py` (records only new lines), then `python tools/assets.py`.
+- A new or changed spoken line (moves, tips, tc-chair.js, tc-fr.js, cues) needs `python tools/make_voice.py` (Python with kokoro; both languages, records only new
+  lines, removes unused ones), then `python tools/assets.py`. Every English line needs its French one: `tools/testing/test_words.js` fails otherwise.
+- New text on a page needs its French in `tc-words.js` (FR.ui or FR.rx); open the page in French and run `TC.missing()` in the console.
+- Changed poses: `node tools/testing/test_poses.js` checks every seated move. Changing a move's words or poses lapses its instructor check on purpose.
+- Two-sided moves: build them with TC.bothSides; whoever reads words from a key goes through TC.wordKey (the way back belongs to the side just done).
+- Never record an instructor check for someone who didn't do it; no health promises anywhere.
 - Programs, link cues and the seated wording live in `tc-moves.js`; program ids, lengths and which are paid are repeated in
   `Practice.PROGRAMS` (server). Progress (`programs`, `drill`, `rhythm`) sits in `users.prefs`, no table changes.
 - Lists that lead somewhere use `Items/LinkRow`, not cards.

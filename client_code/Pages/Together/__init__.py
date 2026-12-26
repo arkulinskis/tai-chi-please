@@ -264,4 +264,5 @@ class Together(TogetherTemplate):
             self.player = None
         if self._token:
             tc._set("together." + self._code, "")
-            state.call_quiet("together_leave", self._code, self._token)
+            code, token = self._code, self._token
+            window.setTimeout(lambda *a: state.call_quiet("together_leave", code, token), 0)  # the next page doesn't wait for it

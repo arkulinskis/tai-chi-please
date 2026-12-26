@@ -151,3 +151,4 @@ html[lang="fr-CA"] .nd-tc-en, html:not([lang="fr-CA"]) .nd-tc-fr { display: none
   .ss-page .ss:has(.ss-intro:not([style*="none"])) .ss-stage { height: 30vh; height: 30dvh; }
   .ss-ctl { background: var(--c-surface); }
 }
+@media print { html, html.ui-dark, body { background: #fff !important; color-scheme: light !important; } }
