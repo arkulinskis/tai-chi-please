@@ -21,7 +21,7 @@ class Together(TogetherTemplate):
         super().__init__(**properties)
         state.heading(self.door_title, 1)
         self.beat.interval = 0
-        self.player, self.room, self._token, self._code, self._busy = None, None, "", "", False
+        self.player, self.room, self._token, self._code, self._busy, self._sure = None, None, "", "", False, False
         self._clock = window.TC.serverClock()
         self._left = False
         self.stopped.set_event_handler("go_on", self._go_on)
@@ -149,6 +149,7 @@ class Together(TogetherTemplate):
             return None
         if r.get("ok") and r.get("room"):
             self._clock.end(sent, r["room"]["now"])
+            self._sure = fn == "together_set"
             self._show(r["room"])
         elif not r.get("ok"):
             self._gone(r.get("error"))
@@ -185,7 +186,7 @@ class Together(TogetherTemplate):
         r = self.room
         if self.player is None or r is None:
             return
-        self.player.sync(window.JSON.parse(json.dumps({"state": r["state"], "pos": r["pos"], "t0": r["t0"]})), self._clock.shift())
+        self.player.sync(window.JSON.parse(json.dumps({"state": r["state"], "pos": r["pos"], "t0": r["t0"]})), self._clock.shift(), self._sure)
 
     def _play(self):
         self.door.visible = self.lobby.visible = False

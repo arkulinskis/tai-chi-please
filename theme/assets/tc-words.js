@@ -9,6 +9,7 @@
   'use strict';
   var TC = window.TC, FR = TC.FR, D = null;
   FR.ui = {
+    'both sides': 'les deux côtés',
     // frame
     'Sign in': 'Se connecter', 'Join free': 'Inscription gratuite', 'Profile and settings': 'Profil et réglages', 'Your journal': 'Votre journal', 'Lifetime access': 'Accès à vie', 'Admin': 'Admin', 'Appearance': 'Apparence', 'Auto': 'Auto', 'Morning': 'Matin', 'Night': 'Nuit',
     'Submit feedback': 'Donner votre avis', 'Privacy & Terms': 'Confidentialité et conditions', 'Sign out': 'Se déconnecter', 'Morning tai chi and lymph self-massage in the bamboo forest.': "Tai-chi du matin et automassage lymphatique dans la forêt de bambous.",
@@ -132,6 +133,7 @@
           put(a.name, b.name); put(a.about, b.about); put(a.tip, b.tip); put(a.gentleTip, b.gentleTip); a.steps.forEach(function (x, i) { put(x, b.steps[i]); });
         });
       });
+      put(m.about.split('. ')[0] + '.', FR.moves[m.id].about.split('. ')[0] + '.');
       if (TC.why(m.id, 'en')) put(TC.why(m.id, 'en'), TC.why(m.id, 'fr'));
     });
     for (k in TC.CATS) { put(TC.CATS[k].name, FR.cats[k][0]); put(TC.CATS[k].short, FR.cats[k][1]); }
@@ -152,8 +154,13 @@
     if (Object.prototype.hasOwnProperty.call(D, x)) return D[x];
     for (var i = 0; i < FR.rx.length; i++) if (FR.rx[i][0].test(x)) return x.replace(FR.rx[i][0], FR.rx[i][1]);
     if (/, .*\.$/.test(x)) {  // a list of moves: "A, B, C."
-      var l = x.slice(0, -1).split(', ').map(function (q) { return D[q]; });
-      if (l.every(Boolean)) return l.join(', ') + '.';
+      var l = x.slice(0, -1).split(', '), out = [];
+      while (l.length) {  // a name may hold a comma itself: "Warm palms, rested eyes"
+        if (l.length > 1 && D[l[0] + ', ' + l[1]]) out.push(D[l.shift() + ', ' + l.shift()]);
+        else if (D[l[0]]) out.push(D[l.shift()]);
+        else return '';
+      }
+      return out.join(', ') + '.';
     }
     return '';
   }

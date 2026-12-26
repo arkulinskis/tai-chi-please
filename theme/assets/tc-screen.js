@@ -52,16 +52,17 @@
     return JSON.stringify(S);
   };
   TC.serverClock = function () {
-    var best = 1e9, shift = 0, at = 0;
-    return {
+    var best = 1e9, shift = 0, at = 0, trips = [];
+    return TC.clock = {
       begin: function () { at = performance.now(); return Date.now(); },
       end: function (sent, server) {
         var trip = performance.now() - at;
+        trips.push(Math.round(trip));
         best += 4;  // an old answer slowly counts for less, so a clock that drifts is followed
         if (trip <= best) { best = trip; shift = server - (sent + trip / 2); }
         return shift;
       },
-      shift: function () { return shift; }, trip: function () { return best; }
+      shift: function () { return shift; }, trip: function () { return best; }, trips: trips
     };
   };
   TC.share = function (text, url) {

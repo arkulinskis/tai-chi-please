@@ -140,6 +140,14 @@
   TC.mirrorKeys = function (keys) {
     return keys.map(function (k) { return { d: k.d, p: TC.mirrorPose(k.p), b: k.b, s: k.s }; });
   };
+  /* Both sides, one after the other. The way back to the start of a side still belongs to the words of the side just done:
+     those two keys are marked back, and whoever reads the words takes them for the other side (TC.wordKey). */
+  TC.bothSides = function (keys) {
+    var out = keys.concat(TC.mirrorKeys(keys).map(function (q) { q.mir = true; return q; }));
+    if (keys[0].s > 0) keys[0].back = out[keys.length].back = true;
+    return out;
+  };
+  TC.wordKey = function (k) { return k.back ? { d: k.d, p: k.p, b: k.b, s: k.s, mir: !k.mir } : k; };
   TC.loopLength = function (keys) { return keys.reduce(function (s, k) { return s + k.d; }, 0); };
 
   /* ---------------------------------------------------------------- sampling */

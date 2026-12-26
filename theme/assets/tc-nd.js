@@ -344,7 +344,7 @@
       }
 
       /* -------------------------------------------- the camera: eases to fig.cam, follows the travelling moves a little */
-      var yaw = null, pitch = 11, fx = 0, fz = 0, high = 0, asp = 1, shift = 0, foot = 0;
+      var sit = null, yaw = null, pitch = 11, fx = 0, fz = 0, high = 0, asp = 1, shift = 0, foot = 0;
       paint();
       return {
         resize: function (w, hh) {
@@ -367,6 +367,8 @@
           var tan = Math.tan(13.5 * D), dist = Math.max(2.32 / (2 * tan), 1.72 / (2 * tan * Math.max(.4, fit))) * (opts.zoom || 1) / (1 - foot * .85), cam = ctx.camera, ly = .97;
           var top = cl(Math.max(J.lhd[1], J.rhd[1]) * .01 + .12 - 1.98, 0, .4);  // hands overhead: step back and look a little higher
           high += (top - high) * (still ? 1 : 1 - Math.exp(-dt * 1.6)); dist *= 1 + high * .45; ly += high * .42;
+          var low = J.pel[1] < 60 ? 1 : 0;  // on a chair: a little closer, and the feet well inside the picture
+          sit = sit == null || still ? low : sit + (low - sit) * (1 - Math.exp(-dt * 2)); dist *= 1 - sit * .07; ly -= sit * .16;
           cam.position.set(fx + sy * cp * dist, ly + sp * dist, fz + cy * cp * dist); cam.lookAt(fx, ly, fz);
           aim.position.set(fx, .7, fz);
           key.position.set(fx + (sy * .75 - cy * .75) * 3, 4.1, fz + (cy * .75 + sy * .75) * 3);

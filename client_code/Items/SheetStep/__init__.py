@@ -2,7 +2,7 @@ from anvil import *
 from anvil.js import window
 
 from ._anvil_designer import SheetStepTemplate
-from ... import state
+from ... import state, tc
 
 
 class SheetStep(SheetStepTemplate):
@@ -12,7 +12,7 @@ class SheetStep(SheetStepTemplate):
         super().__init__(**properties)
         i = self.item
         state.heading(self.name, 2)
-        self.n.text, self.name.text, self.time.text = str(i["n"]), i["name"], i["time"] + (" · both sides" if i["both"] else "")
+        self.n.text, self.name.text, self.time.text = str(i["n"]), i["name"], i["time"] + (" · " + tc.t("both sides") if i["both"] else "")
         self.instead.visible = bool(i["instead"])
         self.instead.text = "%s %s. %s" % (i["instead_of"], i["instead"], i["why"])
         self.body.visible = bool(i["say"])

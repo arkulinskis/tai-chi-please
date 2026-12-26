@@ -105,8 +105,8 @@
     var k;
     if (c.keys) {
       k = TC.build(c.keys, c.start);
-      if (TC.MOVE[id].both) k = k.concat(TC.mirrorKeys(k).map(function (q) { q.mir = true; return q; }));
-    } else k = TC.moveKeys(id).map(function (q) { return { d: q.d, p: TC.seatPose(q.p), b: q.b, s: q.s, mir: q.mir }; });
+      if (TC.MOVE[id].both) k = TC.bothSides(k);
+    } else k = TC.moveKeys(id).map(function (q) { return { d: q.d, p: TC.seatPose(q.p), b: q.b, s: q.s, mir: q.mir, back: q.back }; });
     k.moveId = id; k.chair = true;
     return (cache[id] = k);
   };

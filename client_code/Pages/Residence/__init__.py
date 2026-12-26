@@ -119,8 +119,8 @@ class Residence(ResidenceTemplate):
         self._screen = window.TC.screen(anvil.js.report_exceptions(self._close))
         tc._set("residence.on", True)
         self.setup.visible = False
-        self._keep()
         self._to_idle()
+        self._keep()
 
     def _close(self):
         """Esc, or full screen was left: back to the setup, everything quiet."""

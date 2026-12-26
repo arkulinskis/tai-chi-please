@@ -266,7 +266,7 @@
   var VIEWS = [[28, 'facing you'], [0, 'from the front'], [90, 'from the side'], [160, 'with their back to you']];
   TC.player = function (nodes, S, prefs, hooks, opts) {
     opts = opts || {};
-    var room = null, shift = 0, T = [], BIG = opts.big ? .85 : 1;
+    var room = null, mine = 0, shift = 0, T = [], BIG = opts.big ? .85 : 1;
     S.steps.reduce(function (t, s, i) { T[i] = t; return t + s.secs; }, 0);
     var esc = UI.esc, view = nodes.stage.closest('.ss') || document;
     var fig = null, phase = 'intro', idx = 0, el = 0, playing = false, raf = 0, last = 0, speed = BIG, yawI = prefs.stand === 'back' ? 3 : 0;
@@ -345,7 +345,7 @@
     }
     function voiceKey(key) {
       var m = move();
-      if (!prefs.voice || key.s < 0) return;
+      if (!prefs.voice || key.s < 0 || !vo.said) return;  // a family room still counting down has no step yet
       if (key.s !== vo.lastS || !!key.mir !== vo.mir) {
         var turned = vo.lastS >= 0 && (key.s < vo.lastS || !!key.mir !== vo.mir);
         if (turned) vo.rounds++;
@@ -361,6 +361,7 @@
     }
     function onKey(key) {
       if (phase !== 'run' || !S) return;
+      if (step().side !== 1 && step().side !== 2) key = TC.wordKey(key);
       var list = nodes.panel.querySelectorAll('[data-steps] li');
       if (key.s >= 0 && key.s !== lastS && list[key.s]) {
         Array.prototype.forEach.call(list, function (li, j) { li.classList.toggle('on', j === key.s); });
@@ -410,7 +411,7 @@
       raf = requestAnimationFrame(tick);
     }
     /* Family: where the room is now. The teacher drifts back into step by moving a hair faster or slower; more than a
-       third of a second out (a tab that slept, a pause) and it jumps. -> false while waiting for the start */
+       fifth of a second out (a tab that slept, a pause) and it jumps. -> false while waiting for the start */
     function where() { return room.state === 'run' ? room.pos + (Date.now() + shift - room.t0) / 1000 : room.pos; }
     function follow() {
       var w = where(), i = 0;
@@ -420,10 +421,15 @@
       if (i !== idx || !room.begun) { var one = !room.begun && i === 0 && w < 3; room.begun = true; startStep(i, i === idx + 1, one); }
       el = w - T[i];
       var want = (step().offset || 0) + el, off = want - fig.time();
-      if (Math.abs(off) > .33 || !playing) { fig.time(want); fig.speed(1); } else fig.speed(1 + Math.max(-.12, Math.min(.12, off * .8)));
+      if (Math.abs(off) > .2 || !playing) { fig.time(want); fig.speed(1); } else fig.speed(1 + Math.max(-.12, Math.min(.12, off * .8)));
       return true;
     }
-    function ask(state, pos) { call('room', state, Math.max(0, pos)); }
+    /* Pausing is felt at once here; the others follow when the server has heard it. Until its answer comes (6 s at most) an
+       older answer still on its way may not start this home again. */
+    function ask(state, pos) {
+      if (state === 'pause') { mine = Date.now() + 6000; room = { state: 'pause', pos: pos, t0: 0, begun: true }; setPlaying(false); }
+      call('room', state, Math.max(0, pos));
+    }
     function setPlaying(v) {
       playing = v;
       if (v) { fig.play(); last = 0; if (!raf) raf = requestAnimationFrame(tick); TC.music.resume(); } else { fig.pause(); TC.hush(); TC.music.pause(); }
@@ -527,7 +533,8 @@
 
     var api = {
       begin: begin, halt: halt, goOn: goOn,
-      sync: function (r, clockShift) {
+      sync: function (r, clockShift, sure) {
+        if (sure) mine = 0; else if (mine > Date.now()) return;
         var was = room, go = r.state === 'run';
         shift = clockShift; room = { state: r.state, pos: r.pos, t0: r.t0, begun: !!(was && was.begun) };
         if (phase === 'run' && (!was || go !== playing)) { setPlaying(go); if (!raf) raf = requestAnimationFrame(tick); }

@@ -22,7 +22,7 @@ VER = "k1"          # must match VER in theme/assets/tc-voice.js
 # language: (Kokoro language, voice, speed). A little slower than conversation: this is tai chi
 VOICES = {"en": ("a", "af_heart", 0.86), "fr": ("f", "ff_siwis", 0.84)}
 RATE = 24000
-SAY_AS = {"in to ear height": "inward, to the height of your ears"}  # phrases the model misreads, and how to say them
+SAY_AS = {"in to ear height": "inward, to the height of your ears", "du luth": "du lute"}  # phrases the model misreads, and how to say them
 
 NODE = r"""
 const fs = require('fs'), P = process.argv[1];

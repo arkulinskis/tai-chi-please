@@ -31,6 +31,10 @@ for (const lang of ['en', 'fr']) {
 for (const l of lines) { const f = l.split('\t')[0].split('/').pop().split('?')[0]; if (!fs.existsSync(A + f)) bad.push('no clip: ' + l); }
 for (const m of TC.MOVES) { const l = TC.LEAD[m.id]; if (!l || !l.en[1] || !l.fr[1]) bad.push('no leader note: ' + m.id); }
 TC.lang = 'en';
+['heel-kick', 's-steps', 'bird-tail', 's-press'].forEach((id) => {  // the way back to the start is read with the side just done
+  const k = TC.keysFor(id, false), h = k.length / 2;
+  if (!k[0].mir === !TC.wordKey(k[0]).mir || TC.wordKey(k[h]).mir || !TC.wordKey(k[h + 1]).mir) bad.push(id + ': the return step is read with the wrong left and right');
+});
 const a1 = TC.moveFor({ id: 'heel-kick', side: 1 }), a2 = TC.moveFor({ id: 'heel-kick', side: 2 });
 if (a1.steps[0] === a2.steps[0] || !/right leg/.test(a2.steps[0])) bad.push('second side keeps the first side\'s words');
 TC.lang = 'fr';

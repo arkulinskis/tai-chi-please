@@ -356,7 +356,7 @@
     if (cache[id]) return cache[id];
     var m = TC.MOVE[id]; if (!m) return null;
     var k = TC.build(m.keys, m.start);
-    if (m.both) k = k.concat(TC.mirrorKeys(k).map(function (q) { q.mir = true; return q; }));
+    if (m.both) k = TC.bothSides(k);
     k.moveId = id; k.chair = m.cat === 'seated';
     return (cache[id] = k);
   };

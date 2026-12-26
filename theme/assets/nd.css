@@ -136,3 +136,18 @@ html[lang="fr-CA"] .nd-tc-en, html:not([lang="fr-CA"]) .nd-tc-fr { display: none
   .nd-tc-sheet { max-width: none; padding: 0; font-size: 10.5pt; }
   .nd-tc-sheet .anvil-role-ss-done-title { font-size: 20pt !important; }
 }
+/* the chosen side of a switch is clear in both colour modes */
+.ui-seg .anvil-role-seg.anvil-role-on > button { background: var(--c-brand); color: var(--c-brand-ink); box-shadow: none; }
+.ss-stage .ss-cap { bottom: auto; top: 14px; }
+.ss-stage .ss-side-badge { top: auto; bottom: 14px; }
+.nd-tc-cam:not([hidden]) ~ .ss-cap, .nd-tc-stagebox:has(.nd-tc-cam:not([hidden])) .ss-cap { display: none; }
+.nd-tc-time ~ * { align-self: end; }
+.nd-tc-add .ui-field:nth-child(3) { flex-basis: 260px; }
+.nd-tc-911 { margin-bottom: 14px; }
+.nd-tc-join .fine-print { margin-top: 10px; }
+.nd-tc-idle .nd-tc-scene .tc-fig { transform: translateX(24%); }
+@media (max-width: 480px) {
+  .ui-shell .ui-header .ui-brand span { display: none; }
+  .ss-page .ss:has(.ss-intro:not([style*="none"])) .ss-stage { height: 30vh; height: 30dvh; }
+  .ss-ctl { background: var(--c-surface); }
+}
