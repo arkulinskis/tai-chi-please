@@ -1,7 +1,7 @@
 <div class="ui nd-tc-page nd-tc-sheet">
   <div class="nd-tc-noprint nd-tc-sheettop">
     <a class="ui-btn ghost sm" href="#practice" anvil:name="back_link"><i class="ic ic-back"></i>Back to the session</a>
-    <anvil-component type="DropDown" name="what_box"></anvil-component>
+    <label><span class="nd-tc-sr">Session</span><anvil-component type="DropDown" name="what_box"></anvil-component></label>
     <div class="ui-seg" role="group" aria-label="Standing or on a chair" anvil:name="pos_seg">
       <anvil-component type="Button" name="stand_button" prop:text="Standing" prop:role='["seg"]'></anvil-component>
       <anvil-component type="Button" name="sit_button" prop:text="On a chair" prop:role='["seg"]'></anvil-component>

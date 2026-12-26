@@ -29,7 +29,7 @@
 .nd-tc-pos { font-size: 1.1rem; }
 .nd-tc-hero-seg { margin-bottom: 14px; }
 .ss-intro .nd-tc-choices .ui-seg { flex-wrap: wrap; }
-.anvil-role-nd-tc-chair-note, .nd-tc-instead { color: var(--c-ink); border-left: 3px solid var(--c-accent); padding-left: 12px; margin: 0; line-height: 1.45; }
+.ui .anvil-role-nd-tc-chair-note, .nd-tc-instead { color: var(--c-ink); border-left: 3px solid var(--c-accent); padding-left: 12px; margin: 0; line-height: 1.45; }
 .nd-tc-foot { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: .95rem; margin: 0; }
 .nd-tc-foot span .ic { margin-right: 6px; vertical-align: -3px; color: var(--c-muted); }
 .nd-tc-foot .ok .ic { color: var(--c-brand); }
@@ -137,7 +137,7 @@ html[lang="fr-CA"] .nd-tc-en, html:not([lang="fr-CA"]) .nd-tc-fr { display: none
   .nd-tc-sheet .anvil-role-ss-done-title { font-size: 20pt !important; }
 }
 /* the chosen side of a switch is clear in both colour modes */
-.ui-seg .anvil-role-seg.anvil-role-on > button { background: var(--c-brand); color: var(--c-brand-ink); box-shadow: none; }
+.ui .ui-seg .anvil-role-seg.anvil-role-on > button { background: var(--c-brand); color: var(--c-brand-ink); box-shadow: none; }
 .ss-stage .ss-cap { bottom: auto; top: 14px; }
 .ss-stage .ss-side-badge { top: auto; bottom: 14px; }
 .nd-tc-cam:not([hidden]) ~ .ss-cap, .nd-tc-stagebox:has(.nd-tc-cam:not([hidden])) .ss-cap { display: none; }
@@ -148,7 +148,14 @@ html[lang="fr-CA"] .nd-tc-en, html:not([lang="fr-CA"]) .nd-tc-fr { display: none
 .nd-tc-idle .nd-tc-scene .tc-fig { transform: translateX(24%); }
 @media (max-width: 480px) {
   .ui-shell .ui-header .ui-brand span { display: none; }
-  .ss-page .ss:has(.ss-intro:not([style*="none"])) .ss-stage { height: 30vh; height: 30dvh; }
-  .ss-ctl { background: var(--c-surface); }
+  .ss-page .ss:not(:has(.ss-ctl-in button)) .ss-stage { height: 30vh; height: 30dvh; }
+  .ui .ss-ctl { background: var(--c-surface); }
 }
 @media print { html, html.ui-dark, body { background: #fff !important; color-scheme: light !important; } }
+.nd-tc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* the whole teacher, feet too, stays above the bar while the words beside it scroll */
+@media (min-width: 901px) {
+  .ss:not(.nd-tc-big) .nd-tc-stagebox { align-self: start; position: sticky; top: 10px; }
+  .ss:not(.nd-tc-big) .ss-stage { height: calc(100vh - 196px); height: calc(100dvh - 196px); min-height: 300px; }
+  .ui .ss-ctl { background: var(--c-surface); }
+}

@@ -38,8 +38,16 @@
     if (problems.length) bad.push(hash + ': ' + problems.join('; '));
     log.push((problems.length ? 'BAD  ' : 'ok   ') + hash);
   }
+  async function openBare(hash) {  // pages without the app frame
+    if (location.hash !== hash) window.UI_READY = false;
+    location.hash = hash;
+    await until(() => window.UI_READY && $('.nd-tc-page h1, .nd-tc-page [role=heading]'), hash, 30000);
+    await sleep(600);
+    if (document.documentElement.scrollWidth > window.innerWidth + 1) bad.push(hash + ': scrolls sideways');
+    log.push('ok   ' + hash);
+  }
   async function runSession(hash, expectDone) {
-    await open(hash, /How do you feel this morning/);
+    await open(hash, /How do you feel right now/);
     if (!$('.ss-stage svg.tc-fig')) bad.push(hash + ': no teacher on the stage');
     button(/Begin/, '.ss-begin').click();
     await until(() => window.TC.session && window.TC.session.state().phase === 'run', 'the session running');
@@ -82,7 +90,7 @@
     location.hash = '#profile';
     await until(() => window.UI_READY && location.hash === '#profile', 'profile');
     await sleep(400);
-    button(/Sign out/, '.pf-links').click();
+    button(/Sign out/, '.ui-main').click();
     await until(() => {
       const a = $('.anvil-role-avatar button');
       return location.hash === '#landing' && window.UI_READY && (!a || a.offsetParent === null);
@@ -107,6 +115,8 @@
     if (!$$('.tc-thumb svg.tc-fig path, .tc-thumb svg.tc-fig line, .tc-thumb svg.tc-fig ellipse').length) bad.push('#learn/moves: thumbnails not drawn');
     await open('#move/crane', /White crane/);
     await open('#session/custom/wuji%2Ccommence', /Your own session/);
+    for (const h of ['#residence', '#together', '#sheet/seated/10', '#sheet/brocades/-/chair']) await openBare(h);
+    await runSession('#session/morning/7/chair', /Same time tomorrow/);
     await runSession('#session/morning/7', /Keep growing your grove/);
     await open('#auth', /Sign in/);
     await open('#auth/signup', /Create account/);
@@ -128,7 +138,7 @@
     // ---- admin (ADMIN_EMAILS in Accounts.py): sign up the first time, sign in after that
     const adminPw = 'Tc-smoke-adm-93Kx-7q';
     if (!(await signUp('Admin Tester', 'admin@example.com', adminPw))) await signIn('admin@example.com', adminPw);
-    for (const t of ['overview', 'practice', 'feedback', 'users', 'demo']) await open('#admin/' + t, /Admin/);
+    for (const t of ['overview', 'practice', 'instructor', 'feedback', 'users', 'demo']) await open('#admin/' + t, /Admin/);
     await signOut();
     log.push(bad.length ? 'PROBLEMS: ' + bad.join(' | ') : 'PASSED');
     return { ok: !bad.length, log: log };
