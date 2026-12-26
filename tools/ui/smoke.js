@@ -57,6 +57,7 @@
     await sleep(400);
     window.TC.session.finish();
     await until(() => /Well done|A short visit/.test(($('.ss-done') || {}).innerText || ''), 'the done screen', 30000);
+    await sleep(800);
     if (!new RegExp(expectDone.source).test($('.ss-done').innerText)) bad.push(hash + ': done screen missing ' + expectDone);
     log.push('ok   ' + hash + ' ran to the done screen');
   }
@@ -88,8 +89,7 @@
   }
   async function signOut() {
     location.hash = '#profile';
-    await until(() => window.UI_READY && location.hash === '#profile', 'profile');
-    await sleep(400);
+    await until(() => button(/Sign out/, '.ui-main'), 'profile');
     button(/Sign out/, '.ui-main').click();
     await until(() => {
       const a = $('.anvil-role-avatar button');
