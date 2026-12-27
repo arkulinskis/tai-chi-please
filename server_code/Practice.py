@@ -198,7 +198,7 @@ def circle():
             u = r["user"]
             if u is None or u in people:
                 continue
-            open_name = C.name_of(u).split(" ")[0] if prefs_of(u).get("circle") else ""
+            open_name = ((u["display_name"] or "").split() or [""])[0] if prefs_of(u).get("circle") else ""   # a typed name only, never the email
         except tables.RowDeleted:
             continue
         people.append(u)
