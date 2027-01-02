@@ -415,7 +415,10 @@
     form: { title: 'Form practice', icon: 'bamboo', line: 'Only tai chi: the moves you know, plus the one you are learning.', minutes: 10 },
     full24: { title: 'The whole 24-step form', icon: 'leaf', line: 'All twenty-four movements in order, start to finish.', minutes: 10 },
     move: { title: 'One move', icon: 'eye' },
-    custom: { title: 'Your own session', icon: 'sliders' }
+    custom: { title: 'Your own session', icon: 'sliders' },
+    path: { title: 'The path', icon: 'map' },
+    daily: { title: 'Today’s flow', icon: 'sunrise' },
+    free: { title: 'Free play', icon: 'wind' }
   };
   function stepsFor(list) {
     return list.filter(function (s) { return TC.MOVE[s[0]]; }).map(function (s) {

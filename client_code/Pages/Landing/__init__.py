@@ -1,3 +1,5 @@
+import json
+
 from anvil import *
 from anvil.js import window
 
@@ -129,6 +131,9 @@ class Landing(LandingTemplate):
     @handle("", "show")
     def _on_show(self, **event_args):
         self._shown = True
+        days = window.JSON.parse(json.dumps({"kind": "daily", "days": tc.days(), "done": tc.daily_done()}))
+        window.TC.flowCard(self.dom_nodes["daily"], days)
+        window.TC.flowCard(self.dom_nodes["free"], window.JSON.parse('{"kind": "free"}'))
         self.hero.set_move(self._now())
         self._schedule()
 

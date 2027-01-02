@@ -181,6 +181,18 @@ assert p["minutes"] == 25 and p["time"] == "06:30" and p["voice"] is False and p
 assert ok(call("save_prefs", {"minutes": 3, "rhythm": 3}))["prefs"]["rhythm"] == 3  # the shortest morning, a 3-day rhythm
 bad(call("save_prefs", {"rhythm": 4}))
 bad(call("save_prefs", {"drill": [1]}))
+# the path only gains; anything that isn't a stop's record is refused, and nothing is lost by it
+_day = now.date().isoformat()
+d = ok(call("save_prefs", {"path": {"gate-1": {"l": 2, "d": _day, "b": 61}}}))["prefs"]["path"]
+d = ok(call("save_prefs", {"path": {"gate-1": {"l": 1, "d": "2026-01-05", "b": 80}, "gate-2": {"l": 3, "d": _day, "b": 0}}}))["prefs"]["path"]
+assert d == {"gate-1": {"l": 2, "d": _day, "b": 80}, "gate-2": {"l": 3, "d": _day, "b": 0}}, d
+for w in ([1], {"gate-9": {"l": 1, "d": _day}}, {"gate-3": {"l": 4, "d": _day}}, {"gate-3": {"l": True, "d": _day}}, {"gate-3": {"l": 1, "d": "soon"}}, {"gate-3": {"l": 1, "d": _day, "b": "x"}}, {"gate-3": 2}):
+    bad(call("save_prefs", {"path": w}), w)
+assert call("get_progress")["prefs"]["path"] == d
+for k in ("path", "daily", "free"):
+    _s = ok(call("log_session", {"day": _day, "kind": k, "minutes": 2, "title": k, "moves": ["clouds"]}))["session"]
+    assert _s["kind"] == k and _day in call("get_progress")["days"]
+    ok(call("delete_session", _s["id"]))
 d = ok(call("save_prefs", {"drill": {"1": 2, "9": 3, "24": 1, "x": 1, "2": 7, "3": True}}))["prefs"]["drill"]
 assert d == {"1": 2, "9": 3}, d
 day1 = dict(good, day=today, kind="program", program="form24.2")

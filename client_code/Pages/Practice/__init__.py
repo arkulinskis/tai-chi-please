@@ -21,6 +21,8 @@ class Practice(PracticeTemplate):
         n = len(tc.learned(progress))
         lock = lifetime.badge()
         self.ways.items = [
+            {"href": "#play/free", "seal": "游", "name": "Free play", "line": "No steps: move slowly, and the garden answers your hands", "count": ""},
+            {"href": "#path", "seal": "灯", "name": "The path", "line": "Six places, thirty short stops, a teacher who sees you through the camera", "count": "1 to 3 min"},
             {"href": "#session/seated/10", "seal": "坐", "name": "Ten minutes on a chair", "line": "Shoulders, waist, breath and cloud hands, made for sitting", "count": "10 min"},
             {"href": "#session/seated/5", "seal": "歇", "name": "Five minutes at the desk", "line": "Shoulders, waist and cloud hands without standing up", "count": "5 min"},
             {"href": "#session/lymph", "seal": "淋", "name": "Lymph flow", "line": "The full self-massage, neck to legs, with deep breathing", "count": "9 min"},

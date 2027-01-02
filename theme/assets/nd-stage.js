@@ -38,7 +38,7 @@
       if (dead || !R) return;
       var dt = Math.max(0, Math.min(0.05, last ? (now - last) / 1000 : 0.016)); last = now;
       if (api.frame) api.frame(now / 1000, dt);
-      R.render(scene, cam);
+      if (api.render) api.render(scene, cam); else R.render(scene, cam);   // a place (tc-place.js) has its own last pass
       if (!el.classList.contains('nd-on')) el.classList.add('nd-on');
     }
     function loop(now) {
@@ -56,7 +56,7 @@
         canvas = document.createElement('canvas'); canvas.className = 'nd-canvas'; canvas.setAttribute('aria-hidden', 'true');
         var small = el.clientWidth < 600;
         R = new T.WebGLRenderer({ canvas: canvas, alpha: true, antialias: !small, powerPreference: 'low-power' });
-        R.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2)); R.setClearColor(0x000000, 0);
+        R.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.5 : opt.sharp || 2)); R.setClearColor(0x000000, 0);
         scene = new T.Scene(); cam = new T.PerspectiveCamera(opt.fov || 38, 1, 0.1, 200);
         cam.position.fromArray(opt.camera || [0, 2, 8]); cam.lookAt.apply(cam, opt.look || [0, 0, 0]);
         h.ctx = { THREE: T, scene: scene, camera: cam, renderer: R, el: el, still: !moving(), small: small, pickables: [],
@@ -66,7 +66,7 @@
             c.canvas.width = c.canvas.height = 1; c.fillStyle = fallback || '#888'; c.fillStyle = v; c.fillRect(0, 0, 1, 1);
             var d = c.getImageData(0, 0, 1, 1).data; return new T.Color('rgb(' + d[0] + ',' + d[1] + ',' + d[2] + ')');
           } };
-        api = opt.build(h.ctx) || {};
+        api = h.api = opt.build(h.ctx) || {};
         el.appendChild(canvas); size();
         h.ro = new ResizeObserver(size); h.ro.observe(el);
         canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); el.classList.remove('nd-on'); h.dispose(); });

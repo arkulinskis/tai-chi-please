@@ -21,6 +21,13 @@
     last: 'And now, the last move.',
     in: 'Breathe in.',
     out: 'Breathe out.',
+    arms: 'Stretch both arms out to the sides, so I can see how long they are.',
+    mirror: 'Follow me, like a mirror. My left is on your left. The arms first, and the rest will come.',
+    along: 'Follow along with me. There is nothing to get wrong.',
+    free: 'This is your garden. Move as you like, slowly, and it will answer.',
+    freeHand: 'This is your garden. Lead the hands slowly, and it will answer.',
+    together: 'Yes. Together.',
+    slower: 'A little slower. There is no hurry here.',
     closing: 'That is your practice for this morning. Well done. Take a moment to notice how you feel.',
     closingDay: 'That is your practice for today. Well done. Take a moment to notice how you feel.'
   };

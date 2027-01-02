@@ -85,7 +85,7 @@ def main():
     step("asset hashes", r.returncode == 0, r.stdout + r.stderr)
     if "updated" in r.stdout:
         print("     (anvil.yaml was updated with new asset hashes: commit it)")
-    for t in ("test_poses.js", "test_words.js"):
+    for t in ("test_poses.js", "test_words.js", "test_match.js"):
         r = run(["node", str(ROOT / "tools" / "testing" / t)], timeout=600)
         step(t + ": " + (r.stdout.strip().splitlines() or ["?"])[0], r.returncode == 0, (r.stdout + r.stderr)[-3000:])
     r = run([sys.executable, str(ROOT / "tools" / "testing" / "test_server.py")], timeout=600)

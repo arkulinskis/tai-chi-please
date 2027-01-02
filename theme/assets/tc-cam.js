@@ -61,6 +61,7 @@
       });
     }).then(function (r) { reader = r; return r; });
   }
+  TC.poseReader = load;   // the play page (tc-play.js) reads with the same one
   TC.cam = function (host, step, ended) {
     var dead = false, stream = null, timer = 0, cue = '', since = 0, shown = '', last = 0, n = 0;
     host.hidden = false;

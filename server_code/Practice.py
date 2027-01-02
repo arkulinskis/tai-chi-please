@@ -16,7 +16,7 @@ from . import common as C
 from . import DemoData
 from . import Lifetime
 
-KINDS = {"morning", "lymph", "qigong", "form", "full24", "move", "custom", "seated", "brocades", "program"}
+KINDS = {"morning", "lymph", "qigong", "form", "full24", "move", "custom", "seated", "brocades", "program", "path", "daily", "free"}
 # programs (content: TC.PROGRAMS in tc-moves.js): id -> (mornings, part of lifetime access after morning 1?)
 PROGRAMS = {"first7": (7, False), "chair7": (7, False), "form24": (40, True), "brocades21": (21, True), "steps14": (14, True)}
 DRILL_LINKS, DRILL_FREE = 23, 6  # "What comes next?": the 23 joins of the form; the first two sections are free
@@ -25,7 +25,8 @@ MOVE_RE = re.compile(r"^[a-z0-9-]{2,30}$")
 TIME_RE = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
 PREF_DEFAULTS = {"minutes": 15, "time": "07:00", "voice": True, "bell": True, "wind": False, "music": True,
                  "trails": True, "circle": False, "gentle": False, "rhythm": 5, "programs": {}, "drill": {},
-                 "chair": False, "stand": "face", "lang": "en", "timetable": []}
+                 "chair": False, "stand": "face", "lang": "en", "timetable": [], "path": {}}
+STOP_RE = re.compile(r"^(gate|pond|bridge|tea|ridge|moon)-[1-5]$")  # the path (content and rules: theme/assets/tc-path.js)
 TIMETABLE_FREE, TIMETABLE_MOST = 1, 28  # slots a week on a residence's big screen: free, with lifetime access
 SLOT_KINDS = {"seated/5", "seated/10", "morning/3", "morning/7", "morning/15", "lymph", "qigong"}
 
@@ -129,6 +130,21 @@ def clean_timetable(value):
     return sorted(out, key=lambda x: (x["day"], x["time"]))
 
 
+def merge_path(have, new):
+    """The path only ever gains: lanterns, the last day and the best of both (two devices, or a guest's path after signing up).
+    have, new = {stop: {l: 1..3, d: day, b: 0..100}}. None when something in it isn't a stop's record."""
+    out = dict(have or {})
+    for k, v in new.items():
+        if not STOP_RE.match(str(k)) or not isinstance(v, dict):
+            return None
+        lit, best, day = v.get("l"), v.get("b", 0), clean_day(v.get("d"))
+        if isinstance(lit, bool) or lit not in (1, 2, 3) or isinstance(best, bool) or not isinstance(best, (int, float)) or not 0 <= best <= 100 or day is None:
+            return None
+        was = out.get(k) or {"l": 0, "d": "", "b": 0}
+        out[k] = {"l": max(was["l"], int(lit)), "d": max(was["d"], day), "b": max(was["b"], int(best))}
+    return out
+
+
 # ---------------------------------------------------------------------------------------------- reading
 def session_dict(r):
     return {"id": r.get_id(), "day": r["day"], "created": C.iso(r["created"]), "minutes": r["minutes"] or 0,
@@ -230,7 +246,7 @@ def get_today(today=None):
 def get_progress():
     me = C.require_user()
     stats, progress = stats_of(rows_of(me), C.now().date().isoformat())
-    return {"progress": progress, "prefs": prefs_of(me), "sessions": stats["sessions"]}
+    return {"progress": progress, "prefs": prefs_of(me), "sessions": stats["sessions"], "days": stats["days"]}
 
 
 @anvil.server.callable(require_user=True)
@@ -360,6 +376,11 @@ def save_prefs(prefs):
             if str(k).isdigit() and 1 <= int(k) <= top and not isinstance(v, bool) and v in (0, 1, 2, 3):
                 drill[str(int(k))] = int(v)
         p["drill"] = drill
+    if "path" in prefs:
+        walked = merge_path(p.get("path"), prefs["path"]) if isinstance(prefs["path"], dict) else None
+        if walked is None:
+            return C.fail("Your lanterns didn't arrive properly. Please try once more.")
+        p["path"] = walked
     for k in ("voice", "bell", "wind", "music", "trails", "circle", "gentle", "chair"):
         if k in prefs:
             p[k] = bool(prefs[k])

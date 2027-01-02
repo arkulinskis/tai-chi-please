@@ -95,7 +95,7 @@
   TC.teach3d = function (host, fig, opts) {
     opts = opts || {};
     if (!host || !fig || host.clientWidth < 40) return null;
-    var h = window.ND.stage(host, { fov: 27, camera: [0, 1.2, 5], look: [0, .85, 0], build: function (ctx) {
+    var h = window.ND.stage(host, { fov: opts.place ? 34 : 27, sharp: opts.place ? 1.5 : 2, camera: [0, 1.2, 5], look: [0, .85, 0], build: function (ctx) {
       var T = ctx.THREE, scene = ctx.scene, R = ctx.renderer, small = ctx.small;
       R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
       var P = {}, mats = {}, dark = null;
@@ -188,6 +188,7 @@
       stone.castShadow = false;
       var ringM = new T.MeshStandardMaterial({ roughness: .9 });
       [[79, 81], [54, 54.8]].forEach(function (r) { var o = new T.Mesh(new T.RingGeometry(r[0], r[1], 72), ringM); o.rotation.x = -Math.PI / 2; o.position.y = .12; o.receiveShadow = true; root.add(o); });
+      var place = opts.place && TC.Place ? TC.Place(ctx, opts.place, { small: small }) : null, HV = ['l', 'r'].map(function () { return { p: new T.Vector3(0, 1, 0), v: new T.Vector3(), has: false }; });
       var moss = (function () {
         var g = new T.CircleGeometry(1, 8), n, ring = new T.RingGeometry(.1, 7, 56, 14), p = ring.attributes.position, c = new Float32Array(p.count * 4);
         g.dispose();
@@ -251,11 +252,13 @@
         var m = ribbons[s] = new T.Mesh(g, ribM); m.frustumCulled = false; m.visible = false; root.add(m);
       });
 
+      if (place) { moss.visible = false; sun.visible = false; }
       function paint() {
-        var d = !!document.querySelector('html.ui-dark') || !!host.closest('.ui-dark'); if (d === dark) return;
+        var d = place ? false : !!document.querySelector('html.ui-dark') || !!host.closest('.ui-dark'); if (d === dark) return;
         dark = d; P = PAL[d ? 'dark' : 'light'];
         for (var k in mats) mats[k].color.set(P[k]);
         hemi.color.set(P.sky); hemi.groundColor.set(P.ground); hemi.intensity = P.hemi; key.color.set(P.key); key.intensity = P.keyI; rim.color.set(P.rim); rim.intensity = P.rimI;
+        if (place) { mats.robe.color.set('#3c9160'); mats.pants.color.set('#ece5d2'); var K = place.look; key.color.set(K.key[0]); key.intensity = K.key[1]; rim.color.set(K.rim[0]); rim.intensity = K.rim[1]; hemi.color.set(K.hemi[0]); hemi.groundColor.set(K.hemi[1]); hemi.intensity = K.hemi[2]; }
         ringM.color.set(P.stone2); moss.material.color.set(P.moss); sun.material.color.set(P.sun); ribM.color.set(P.gold); discs.l.material.color.set(P.gold); discs.r.material.color.set(P.gold);
         var a = new T.Color(P.near), b = new T.Color(P.far), la = new T.Color(P.leafN), lb = new T.Color(P.leafF), c = new T.Color();
         stalks.forEach(function (st, n) {
@@ -364,20 +367,29 @@
           pose(J, still ? 0 : dt, still ? 0 : t);
           fx += ((mir ? -1 : 1) * J.pel[0] * .008 - fx) * (still ? 1 : 1 - Math.exp(-dt * 2)); fz += (J.pel[2] * .008 - fz) * (still ? 1 : 1 - Math.exp(-dt * 2));
           var cy = Math.cos(yaw * D), sy = Math.sin(yaw * D), cp = Math.cos(pitch * D), sp = Math.sin(pitch * D), fit = asp * (1 - shift * .9);
-          var tan = Math.tan(13.5 * D), dist = Math.max(2.32 / (2 * tan), 1.72 / (2 * tan * Math.max(.4, fit))) * (opts.zoom || 1) / (1 - foot * .85), cam = ctx.camera, ly = .97;
+          var tan = Math.tan((place ? 17 : 13.5) * D), dist = Math.max(2.32 / (2 * tan), 1.72 / (2 * tan * Math.max(.4, fit))) * (opts.zoom || 1) / (1 - foot * .85), cam = ctx.camera, ly = .97;
           var top = cl(Math.max(J.lhd[1], J.rhd[1]) * .01 + .12 - 1.98, 0, .4);  // hands overhead: step back and look a little higher
           high += (top - high) * (still ? 1 : 1 - Math.exp(-dt * 1.6)); dist *= 1 + high * .45; ly += high * .42;
           var low = J.pel[1] < 60 ? 1 : 0;  // on a chair: a little closer, and the feet well inside the picture
           sit = sit == null || still ? low : sit + (low - sit) * (1 - Math.exp(-dt * 2)); dist *= 1 - sit * .07; ly -= sit * .16;
           cam.position.set(fx + sy * cp * dist, ly + sp * dist, fz + cy * cp * dist); cam.lookAt(fx, ly, fz);
           aim.position.set(fx, .7, fz);
-          key.position.set(fx + (sy * .75 - cy * .75) * 3, 4.1, fz + (cy * .75 + sy * .75) * 3);
+          if (place) {   // the light comes from the place's own sun; the hands stir the air
+            var HS = HV.map(function (h, k) {
+              var q = J[k ? 'rhd' : 'lhd'], x = (mir ? -1 : 1) * q[0] * .01, y = q[1] * .01, z = q[2] * .01;
+              if (h.has && dt > 0) { h.v.x += ((x - h.p.x) / dt - h.v.x) * .3; h.v.y += ((y - h.p.y) / dt - h.v.y) * .3; h.v.z += ((z - h.p.z) / dt - h.v.z) * .3; }
+              h.p.set(x, y, z); h.has = true; return h; });
+            place.frame(still ? 0 : t, still ? 0 : dt, HS);
+          }
+          var kx = place && place.look.sun[0] > 0 ? .75 : -.75;   // from the sun's side, but always from the front half
+          key.position.set(fx + (sy * .75 + cy * kx) * 3, 4.1, fz + (cy * .75 - sy * kx) * 3);
           rim.position.set(fx + (-sy * .9 + cy * .8) * 3, 2.6, fz + (-cy * .9 - sy * .8) * 3);
           ribbon([(mir ? -1 : 1) * sy, sp, cy]);
           // bamboo
           var tt = still ? 0 : t;
-          for (var n = 0; n < N; n++) {
-            var s = stalks[n], front = (s.x - fx) * sy + (s.z - fz) * cy, side = Math.abs((s.x - fx) * cy - (s.z - fz) * sy), k2 = ss(.35, -.35, front - Math.max(0, side - 1.5) * .35), sw = Math.sin(tt * s.sp + s.ph) * .012;
+          if (place && !place.bamboo) { trunk.visible = leaves.visible = false; }
+          for (var n = 0; n < N && trunk.visible; n++) {
+            var s = stalks[n], front = (s.x - fx) * sy + (s.z - fz) * cy, side = Math.abs((s.x - fx) * cy - (s.z - fz) * sy), k2 = ss(.35, -.35, front - Math.max(0, side - 1.5) * .35) * (place ? (n / N < place.bamboo && (side > 1.9 || s.d > 3.4) ? 1 : 0) : 1), sw = Math.sin(tt * s.sp + s.ph) * .012;
             E.set(s.lean2 + sw * .6, 0, s.lean + sw); Q.setFromEuler(E); M4.compose(V.set(s.x, -.08, s.z), Q, V2.set(s.w * k2, k2 > .001 ? 1 : 0, s.w * k2)); trunk.setMatrixAt(n, M4);
             for (var j = 0; j < LV; j++) {
               var l = s.lv[j]; M5.makeRotationY(l[1]); M5.scale(V2.setScalar(l[2] * k2)); M5.setPosition(Math.sin(l[1]) * s.w * 0, l[0], 0);
@@ -388,13 +400,17 @@
           // the sun or moon stays up on the right of the picture
           V.set(tan * asp * .56, tan * .56, -1).multiplyScalar(16).applyQuaternion(cam.quaternion); sun.position.copy(cam.position).add(V); sun.quaternion.copy(cam.quaternion);
         },
-        dispose: function () { mo.disconnect(); if (fig.lite) { fig.lite(false); } }
+        render: place && place.render ? function (s2, c2) { if (place.render) place.render(s2, c2); else ctx.renderer.render(s2, c2); } : null,
+        root: root, place: place,
+        dispose: function () { mo.disconnect(); if (place) place.dispose(); if (fig.lite) { fig.lite(false); } }
       };
     } });
     if (!h) return null;
     var on = new MutationObserver(function () { fig.lite(host.classList.contains('nd-on')); });
     on.observe(host, { attributes: true, attributeFilter: ['class'] });
     fig.onDraw = function () { h.redraw(); };
+    h.mirrored = function () { return fig.mirror(); };
+    h.place = function () { return h.api ? h.api.place : null; };
     var off = h.dispose; h.dispose = function () { on.disconnect(); fig.onDraw = null; off(); host.classList.remove('nd-on'); };
     return h;
   };

@@ -223,6 +223,13 @@
     'in': "Inspirez.", out: "Expirez.",
     hello: "Bienvenue. Tenez-vous debout, le dos bien long, les genoux souples, et laissez votre respiration ralentir.",
     helloSeat: "Bienvenue. Assoyez-vous, le dos bien long, détendez les épaules et laissez votre respiration ralentir.",
+    arms: "Écartez les deux bras sur les côtés, pour que je voie leur longueur.",
+    mirror: "Suivez-moi, comme dans un miroir. Ma gauche est à votre gauche. Les bras d'abord, et le reste viendra.",
+    along: "Suivez avec moi. Il n'y a rien à rater.",
+    free: "C'est votre jardin. Bougez comme vous voulez, lentement, et il répondra.",
+    freeHand: "C'est votre jardin. Guidez les mains lentement, et il répondra.",
+    together: "Oui. Ensemble.",
+    slower: "Un peu plus lentement. Rien ne presse ici.",
     closingDay: "C'est la fin de votre pratique d'aujourd'hui. Bravo. Prenez un moment pour remarquer comment vous vous sentez.",
     closing: "C'est la fin de votre pratique. Bravo. Prenez un moment pour remarquer comment vous vous sentez."
   };

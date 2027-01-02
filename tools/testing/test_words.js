@@ -6,7 +6,7 @@
 const fs = require('fs'), path = require('path'), ROOT = path.resolve(__dirname, '../..'), A = path.join(ROOT, 'theme/assets/');
 global.window = global; global.UI = { ICONS: {}, icon: () => '', esc: (s) => s, page() {}, store: { get: (k, d) => d, set() {} }, plural: (n, w) => n + ' ' + w };
 global.document = { createElementNS: () => ({ setAttribute() {}, appendChild() {}, style: {} }), createElement: () => ({ style: {} }), documentElement: {}, addEventListener() {}, hidden: false };
-for (const f of ['tc-figure', 'tc-moves', 'tc-chair', 'tc-fr', 'tc-lead', 'tc-state', 'tc-words', 'tc-voice']) (0, eval)(fs.readFileSync(A + f + '.js', 'utf8'));
+for (const f of ['tc-figure', 'tc-moves', 'tc-chair', 'tc-fr', 'tc-lead', 'tc-state', 'tc-path', 'tc-words', 'tc-voice']) (0, eval)(fs.readFileSync(A + f + '.js', 'utf8'));
 const TC = global.TC, bad = [], W = path.join(ROOT, 'client_code');
 const kinds = [['morning', '2'], ['morning', '3'], ['morning', '7'], ['morning', '15'], ['morning', '25'], ['seated', '5'], ['seated', '10'], ['lymph'], ['qigong'], ['brocades'], ['form'], ['full24'], ['custom', TC.MOVES.map((m) => m.id).slice(0, 30).join(',')]]
   .concat(TC.MOVES.map((m) => ['move', m.id]), ...TC.PROGRAMS.map((p) => p.days.map((d, i) => ['program', p.id + '.' + (i + 1)])));
@@ -50,6 +50,13 @@ const skip = /Admin|LifetimeSales|UserRow|CountRow|JoinRow|FeedbackRow/, fine = 
     }
   }
 })(W);
+// the play page, the path and the garden: every sentence in the engines has its French, every stop and a year of today's flows their clips
+for (const f of ['tc-play', 'tc-map']) for (const m of fs.readFileSync(A + f + '.js', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"/g)) {
+  const x = m[1] || m[2] || ''; if (/^[A-Z][a-z’']* ?[A-Za-z’' ,.:()\d-]*[a-z.?!:…]$/.test(x) && !/^(Escape|Pause|Encore|Noto|Today’s$|Overconstrained)/.test(x) && TC.t(x) === x) miss.push(f + ': ' + x);
+}
+for (const p of TC.PLACES) for (const x of [p.name, p.line, ...p.stops.map((q) => q.name)]) if (TC.t(x) === x) miss.push('tc-path: ' + x);
+for (const lang of ['en', 'fr']) { TC.lang = lang; const what = TC.PLACES.flatMap((p) => p.stops.map((q) => [q.id])); for (let i = 0; i < 60; i++) what.push(['daily', TC.dayAdd('2027-01-01', i)]);
+  for (const [w, day] of what) for (const seated of [false, true]) TC.sessionLines(TC.flow(w, seated, day)).concat(['arms', 'mirror', 'along', 'free', 'freeHand', 'together', 'slower'].map(TC.cue)).forEach((t) => { if (!fs.existsSync(A + TC.voiceFile(t).split('/').pop().split('?')[0])) bad.push('no clip (' + w + '): ' + t); }); }
 if (miss.length) bad.push('no French for:\n    ' + [...new Set(miss)].join('\n    '));
 console.log(bad.length ? 'FAILED (' + bad.length + ')\n  ' + bad.slice(0, 60).join('\n  ') : 'ALL OK: ' + n + ' sessions, ' + lines.size + ' clips');
 process.exit(bad.length ? 1 : 0);

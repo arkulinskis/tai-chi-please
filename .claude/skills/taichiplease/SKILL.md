@@ -173,3 +173,14 @@ Sign-up keeps the tick box (`legal.consent_field()` in Pages/Auth). Feedback = P
 - Programs, link cues and the seated wording live in `tc-moves.js`; program ids, lengths and which are paid are repeated in
   `Practice.PROGRAMS` (server). Progress (`programs`, `drill`, `rhythm`) sits in `users.prefs`, no table changes.
 - Lists that lead somewhere use `Items/LinkRow`, not cards.
+
+## The path and play round (2027-01-02, branch camera-round)
+
+- Content and rules: `tc-path.js` (places, stops, lanterns, daily flow, garden, letters; EN + FR). Play page: `tc-play.js` + `tc-play.css` (Pages/Play is a
+  thin shell). Path, garden and flow cards: `tc-map.js`. Judge and move recogniser: `tc-match.js`. 3D places: `tc-place.js` (used by tc-nd.js when a stage has `place`).
+- Progress = `users.prefs.path` `{stop: {l, d, b}}`; the server (`Practice.merge_path`) only ever lets it grow. Guests: this browser, moved by `tc.import_guest`.
+  Days practised drive the garden and the letters, so every kind of session counts.
+- Without Docker: `HWGPU=1 python tools/bench/bench.py <steps.json> <outdir>` runs the engines in Chrome with the app's own head tags; `tools/bench/learner.js`
+  is a made-up learner for `TC.play(..., {test: true})`; `WEBCAM=<file.mjpeg>` feeds a clip to the real pose reader. `tools/bench/stills.py` retakes the place pictures.
+- The engine's clock must never jump back (the learner's filter divides by it); "slower" is measured against the teacher's own pace.
+- One green primary per screen, no gold buttons, no haze in the places.

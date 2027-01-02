@@ -1,12 +1,17 @@
 <anvil-form layout="Tai_Chi_Please.Layouts.Shell">
   <anvil-block slot="content">
     <div class="ui-wrap">
+      <div class="pa-top">
+        <div>
+          <anvil-component type="Label" name="greeting" prop:role='["td-title"]'></anvil-component>
+          <anvil-component type="Label" name="day" prop:role='["fine-print"]'></anvil-component>
+        </div>
+      </div>
+      <div anvil:dom-node="flow"></div>
+
       <section class="open-hero">
         <div class="txt">
-          <div>
-            <anvil-component type="Label" name="greeting" prop:role='["td-title"]'></anvil-component>
-            <anvil-component type="Label" name="day" prop:role='["fine-print"]'></anvil-component>
-          </div>
+          <h2>The morning flow</h2>
           <anvil-component type="Label" name="thought" prop:role='["td-thought"]'></anvil-component>
           <div class="td-done" anvil:name="done_badge"><i class="ic ic-check"></i>You practised this morning</div>
           <div class="ui-row">
@@ -22,7 +27,7 @@
             </div>
           </div>
           <div class="ui-row">
-            <a class="ui-btn primary lg" href="#session/morning/15" anvil:name="begin_link"><i class="ic ic-play"></i><anvil-component type="Label" name="begin_text" prop:role='["inherit"]'></anvil-component></a>
+            <a class="ui-btn lg" href="#session/morning/15" anvil:name="begin_link"><i class="ic ic-play"></i><anvil-component type="Label" name="begin_text" prop:role='["inherit"]'></anvil-component></a>
             <a class="ui-btn ghost" href="#session/morning/2">A two-minute day</a>
           </div>
         </div>
@@ -43,8 +48,8 @@
           <anvil-component type="Label" name="rhythm_line" prop:role='["td-sum"]'></anvil-component>
         </div>
         <div>
-          <h2>Your grove</h2>
-          <anvil-component type="Tai_Chi_Please.Components.Grove" name="grove"></anvil-component>
+          <div class="ui-row between"><h2>Your garden</h2><a href="#path" class="small">Flowers and letters</a></div>
+          <div anvil:dom-node="garden"></div>
           <anvil-component type="Label" name="sum_line" prop:role='["td-sum"]'></anvil-component>
         </div>
       </section>

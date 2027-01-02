@@ -18,7 +18,7 @@ from . import state
 KEY = "taichiplease"  # browser storage prefix (UI.config.key), the same as the JavaScript version
 PREF_DEFAULTS = {"minutes": 15, "time": "07:00", "voice": True, "bell": True, "wind": False, "music": True,
                  "trails": True, "circle": False, "gentle": False, "rhythm": 5,
-                 "programs": {}, "drill": {}, "chair": False, "stand": "face", "lang": "en", "timetable": []}
+                 "programs": {}, "drill": {}, "chair": False, "stand": "face", "lang": "en", "timetable": [], "path": {}}
 _c: dict = {}
 
 
@@ -130,6 +130,44 @@ def rhythm_line(days):
     return line
 
 
+# ---------------------------------------------------------------- the path, the garden, today's flow (rules: tc-path.js)
+def path():
+    """{'gate-1': {l: lanterns 1..3, d: last day, b: best % together}} from the account, or this browser for guests."""
+    return prefs().get("path") or {}
+
+
+def days():
+    """Every day practised ('YYYY-MM-DD', sorted): one plant in the garden and one letter each. Members: call progress() first."""
+    own = list(_c.get("days") or []) if state.me() else []
+    return sorted(set(own) | {s["day"] for s in guest_sessions() if s.get("day")})
+
+
+def daily_done():
+    """Was today's flow practised today? Remembered in this browser."""
+    return _get("daily.done", "") == today()
+
+
+def finish_play(d):
+    """Keep what the play page reports: the session in the journal, then the stop's lanterns. -> what its end card shows."""
+    before, day = days(), d["data"]["day"]
+    stats = log(d["data"])[1]
+    _c["days"] = list((stats or {}).get("days") or _c.get("days") or [])
+    out = {"days": sorted(set(before) | set(_c["days"]) | {day}), "fresh": day not in before, "member": bool(state.me())}
+    if d["id"] == "daily":
+        _set("daily.done", day)
+    elif d["id"] != "free":
+        js = window.JSON
+        after = json.loads(js.stringify(window.TC.pathAfter(js.parse(json.dumps(path())), d["id"], js.parse(json.dumps(d["result"])), day)))
+        one = {d["id"]: after["path"][d["id"]]}
+        if state.me():
+            set_prefs({"path": one})
+        else:
+            everything = dict(path(), **one)
+            _set("guest.path", everything)
+            set_prefs({"path": everything})
+    return out
+
+
 def learned_at():
     return catalog()["learned_at"]
 
@@ -170,6 +208,8 @@ def set_prefs(part):
     """Change settings: kept in this browser, and saved to the account when signed in. Returns the new settings."""
     p = prefs()
     p.update(part)
+    if "path" in part:
+        p["path"] = dict(prefs().get("path") or {}, **part["path"])  # one stop at a time; the others stay
     _set("prefs", p)
     if state.me():
         try:
@@ -215,6 +255,7 @@ def progress():
         return local_progress()
     r = anvil.server.call_s("get_progress")
     remember_server_prefs(r.get("prefs"))
+    _c["days"] = r.get("days") or []
     return r.get("progress") or {}
 
 
@@ -226,6 +267,12 @@ def import_guest():
     if joins:
         anvil.server.call_s("save_prefs", {"drill": joins})
         _set("guest.drill", None)
+    stops = _get("guest.path", None)
+    if stops:
+        r = anvil.server.call_s("save_prefs", {"path": stops})
+        if not (r or {}).get("ok"):
+            raise Exception((r or {}).get("error") or "The path wasn't saved.")
+        _set("guest.path", None)
     if not items:
         return 0
     r = anvil.server.call_s("import_guest_sessions", items)

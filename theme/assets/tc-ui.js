@@ -38,7 +38,7 @@
     (function look() {
       if (dead || !TC.teach3d) return;
       var host = el.closest('.tc-stage');
-      if (host && el.isConnected && host.clientWidth > 40) { nd = TC.teach3d(host, f, opts); return; }
+      if (host && el.isConnected && host.clientWidth > 40) { nd = f.nd = TC.teach3d(host, f, opts); return; }
       if (++tries < 40) setTimeout(look, 100);
     })();
   };

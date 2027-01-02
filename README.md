@@ -22,6 +22,14 @@ mode, moonlit grove in dark mode, swaying stalks).
 - **Practice** (`#practice`): Morning flow 3/7/15/25 min (warm-up, qigong, lymph self-massage, your next form move, stillness),
   Lymph flow (9 min), Morning qigong (5 of the Eight Brocades), Form practice, the whole 24-step form, Build your own
   (pick any moves), and the morning thought (a Taoist / tai chi line that changes daily).
+- **The path, with your camera** (2027-01-02, free, no account; `#path`, `#play/<stop>`): six 3D places x five stops of 1 to 3 minutes. Your own
+  arms appear as lines of light over the teacher's; together they turn gold, flowers open, lanterns light (3 a stop, 90 in all). MediaPipe on
+  the device, forgiving judge (`tc-match.js`). Without a camera everything opens too: each new day back at a stop lights one more lantern.
+- **Free play** (`#play/free`): no teacher; the figure is you (camera, mouse or finger), the garden answers slow hands, and sixteen moves are
+  recognised and named.
+- **Reasons to come back** (never a streak to lose): Today's flow (`#play/daily`, another one each day, tomorrow's is announced), a garden that
+  grows one plant per day practised (today's is a bud that opens tomorrow, a rare one every 7th), 21 letters from Wen (one per day practised),
+  "the first time / today" brushstrokes of the way the hands went (on the device only), a calendar reminder.
 - **On a chair** (free, round 2): every session, program and move seated, with one remembered switch (Standing / On a chair) on the
   session page, Practice, Today, Landing and each move; `/chair` at the end of an address asks for it once. Own poses and words
   (`tc-chair.js`: TC.CHAIR, keysFor, moveFor); a move with no safe seated form is replaced by a named other one ("Instead of ...").

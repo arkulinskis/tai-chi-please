@@ -1,4 +1,5 @@
 import datetime
+import json
 
 import anvil.server
 from anvil import *
@@ -10,7 +11,7 @@ from ... import router, state, tc
 
 class Home(HomeTemplate):
     """#home ("Today"), members only: greeting + start (length from prefs), the week and its rhythm (3, 5 or 7
-    mornings, never a streak to lose), the grove (28 days), what is next (move, program, drill), recent sessions, the morning circle, the daily calendar reminder.
+    mornings, never a streak to lose), today's flow, the garden, what is next (move, program, drill), recent sessions, the morning circle, the daily calendar reminder.
     Moves sessions done as a guest into the account on the first visit after signing up."""
 
     def __init__(self, args=(), **properties):
@@ -36,15 +37,15 @@ class Home(HomeTemplate):
         self.stage.trails = bool(p.get("trails"))
         self._show_pos(bool(p.get("chair")))
         self.stage.move = "holdtree" if today_done else (nx or "clouds")
-        self.grove.days = st["days"]
+        self._path, self._daily = p.get("path") or {}, tc.daily_done()
         self._days = st["days"]
         self._show_rhythm()
         if st["sessions"]:
             up = st.get("lift")
-            self.sum_line.text = "%s and %d quiet minutes, one stalk for every morning.%s" % (
+            self.sum_line.text = "%s and %d quiet minutes so far.%s" % (
                 state.plural(st["sessions"], "session"), st["minutes"], " Your mood rises by %s on average." % up if up and up > 0 else "")
         else:
-            self.sum_line.text = "Empty ground, for now. Your first morning plants the first shoot."
+            self.sum_line.text = "Three quiet minutes are enough to begin."
         self.week.items = self._week(st["days"])
         recent = d.get("recent") or []
         self.recent_card.visible = bool(recent)
@@ -63,9 +64,22 @@ class Home(HomeTemplate):
         self.circle_note.text = "Your first name shows here when you practise." if p.get("circle") else "You practise anonymously."
         self.reminder_text.text = "Add a daily %s event to your phone's calendar. It reminds you; we never message you." % p["time"]
 
+    @handle("", "show")
+    def _on_show(self, **event_args):
+        js, T = window.JSON, window.TC
+        T.flowCard(self.dom_nodes["flow"], js.parse(json.dumps({"kind": "daily", "days": self._days, "done": self._daily})))
+        T.gardenView(self.dom_nodes["garden"], js.parse(json.dumps({"days": self._days, "parts": ["bed"]})))
+
     def _rows(self, nx, prog):
         """What to do beyond the morning flow: the next move, the program under way (or the first one), the drill."""
         rows = []
+        now = str(window.TC.pathNow(window.JSON.parse(json.dumps(self._path))))  # "" = all thirty stops walked
+        lit = int(window.TC.pathLights(window.JSON.parse(json.dumps(self._path))))
+        if not now:
+            rows.append({"href": "#path", "seal": "灯", "name": "The path", "line": "Every stop walked. Come back to light the rest.", "count": "%d of 90 lanterns" % lit, "share": lit / 90.0})
+        else:
+            stop = json.loads(window.JSON.stringify(window.TC.stop(now)))
+            rows.append({"href": "#play/" + stop["id"], "seal": "灯", "name": stop["name"], "line": "Your next stop on the path", "count": "%d of 90 lanterns" % lit, "share": lit / 90.0 if lit else None})
         if nx:
             m, la = tc.move(nx), tc.learned_at()
             rows.append({"href": router.href("move", nx), "seal": m["zh"][:1], "name": m["name"], "line": "Your next move, stage " + tc.stage_of(prog)["name"],

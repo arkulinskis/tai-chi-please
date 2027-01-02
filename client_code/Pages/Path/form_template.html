@@ -1,0 +1,27 @@
+<anvil-form layout="Tai_Chi_Please.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap">
+      <div class="pa-top">
+        <div>
+          <anvil-component type="Label" name="title" prop:text="The path" prop:role='["pr-title"]'></anvil-component>
+          <anvil-component type="Label" name="lead" prop:role='["pr-lead"]'></anvil-component>
+        </div>
+        <div class="ui-seg" role="group" aria-label="Standing or on a chair">
+          <anvil-component type="Button" name="stand_button" prop:text="Standing" prop:role='["seg"]'></anvil-component>
+          <anvil-component type="Button" name="sit_button" prop:text="On a chair" prop:role='["seg"]'></anvil-component>
+        </div>
+      </div>
+      <div class="pa-two">
+        <div anvil:dom-node="daily"></div>
+        <div anvil:dom-node="free"></div>
+      </div>
+      <h2 class="sec-h">Six places, thirty stops</h2>
+      <p class="muted measure">Each stop takes one to three minutes and lights up to three lanterns. With the camera, they follow how closely you move with the teacher. Without it, each new day you come back lights one more.</p>
+      <div anvil:dom-node="map"></div>
+      <h2 class="sec-h">Your garden</h2>
+      <div anvil:dom-node="garden"></div>
+      <h2 class="sec-h">Letters from Wen</h2>
+      <div anvil:dom-node="letters"></div>
+    </div>
+  </anvil-block>
+</anvil-form>

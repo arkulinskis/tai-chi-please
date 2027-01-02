@@ -4,8 +4,9 @@ version (#session/morning/15, #move/crane, #learn/lymph ...), so shared links an
 Links in templates are plain <a href="#practice">; code calls router.go("session", "morning", 15).
 
     PAGES[name] = (who may open it, browser-tab title)   who: None = anyone, "guest" = signed out only, "user", "admin"
-    NAV = the main menu (header + phone tab bar): (page, label, icon, who). Visitors see Practice and Learn (a session
-          needs no account), plus "Join" in the phone tab bar; members see Today, Practice, Learn, Journal and "You".
+    NAV = the main menu (header + phone tab bar): (page, label, icon, who). Visitors see Path, Practice and Learn (nothing
+          needs an account), plus "Join" in the phone tab bar; members see Today, Path, Practice, Journal and "You" (five is all a phone
+          has room for; Learn is in Practice and the footer).
 New page: add it to PAGES, to _form() and (if it belongs in the menu) to NAV.
 """
 import anvil
@@ -21,6 +22,8 @@ PAGES = {
     "practice": (None, "Practice"),
     "learn": (None, "Learn"),
     "move": (None, "Move"),
+    "path": (None, "The path"),
+    "play": (None, "Play"),
     "session": (None, "Practice"),
     "together": (None, "Practise with family"),
     "residence": (None, "Big screen for a residence"),
@@ -31,7 +34,7 @@ PAGES = {
     "profile": ("user", "Your profile"),
     "admin": ("admin", "Admin"),
 }
-NAV = [("home", "Today", "sunrise", "user"), ("practice", "Practice", "play", None), ("learn", "Learn", "book", None),
+NAV = [("home", "Today", "sunrise", "user"), ("path", "Path", "map", None), ("practice", "Practice", "play", None), ("learn", "Learn", "book", "guest"),
        ("journal", "Journal", "calendar", "user")]
 APP_NAME = "Tai Chi Please"
 _r: dict = {"after": "", "listening": False, "page": None}
@@ -40,7 +43,7 @@ _r: dict = {"after": "", "listening": False, "page": None}
 def nav_links(page):
     me = state.me()
     lit = {"move": "learn", "recall": "learn", "program": "practice"}.get(page, page)  # a move belongs to Learn
-    return [{"page": p, "label": label, "icon": icon, "on": p == lit} for p, label, icon, who in NAV if me or not who]
+    return [{"page": p, "label": label, "icon": icon, "on": p == lit} for p, label, icon, who in NAV if (who != "guest" if me else who in (None, "guest"))]
 
 
 def _form(name):
@@ -63,6 +66,12 @@ def _form(name):
     if name == "move":
         from .Pages.Move import Move
         return Move
+    if name == "path":
+        from .Pages.Path import Path
+        return Path
+    if name == "play":
+        from .Pages.Play import Play
+        return Play
     if name == "session":
         from .Pages.Session import Session
         return Session
