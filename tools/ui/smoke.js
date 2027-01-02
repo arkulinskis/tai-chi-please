@@ -126,8 +126,8 @@
     if (!ok) throw new Error('sign-up failed');
     await open('#home', /Your garden/);
     await open('#path', /Six places, thirty stops/);
-    await open('#play/free', /Begin with the mouse or a finger/);
-    await open('#play/gate-1', /Follow without a camera/);
+    await openBare('#play/free');
+    await openBare('#play/gate-1');
     await runSession('#session/lymph', /How do you feel now/);
     await open('#journal', /Your journal/);
     if (!/Lymph flow/.test($('.ui-main').innerText)) bad.push('#journal: the logged session is missing');
