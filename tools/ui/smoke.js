@@ -41,7 +41,7 @@
   async function openBare(hash) {  // pages without the app frame
     if (location.hash !== hash) window.UI_READY = false;
     location.hash = hash;
-    await until(() => window.UI_READY && $('.nd-tc-page h1, .nd-tc-page [role=heading]'), hash, 30000);
+    await until(() => window.UI_READY && $('.tp h1, .nd-tc-page h1, .nd-tc-page [role=heading]'), hash, 30000);
     await sleep(600);
     if (document.documentElement.scrollWidth > window.innerWidth + 1) bad.push(hash + ': scrolls sideways');
     log.push('ok   ' + hash);
